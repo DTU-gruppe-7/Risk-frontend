@@ -1,81 +1,90 @@
-// DTOs as the backend sends them. Enum values are PascalCase, because the backend
-// serializes enums with JsonStringEnumConverter using the C# member names.
+// Spillets typer. REST-DTO'erne kommer fra backendens openapi.json (src/types/backend.d.ts,
+// `npm run gen:api`), så en ændring i backenden viser sig som en typefejl ved `npm run build`.
+// Navnene er frontendens egne, så komponenterne ikke skal kende backendens klassenavne.
+//
+// Typerne for SignalR-beskederne nederst er håndskrevne, fordi hubben ikke indgår i OpenAPI.
+// De skal matche backendens GameHub/IGameClient, men bygger på de genererede typer, hvor det går.
+import type { Schemas } from '../../api/schema'
 
-export type GameStatus = 'Lobby' | 'InProgress' | 'Finished'
-export type GamePhase = 'Deployment' | 'Attack' | 'Fortify'
+// --- Enums (strenge med C#-navnene, fordi backenden bruger JsonStringEnumConverter) ---
 
-export interface PlayerDto {
-  id: string
-  userId: string
-  userName: string
-  color: string
-  turnOrder: number
-  reinforcementTroops: number
-  isEliminated: boolean
-  /** Only true for the current player, when the backend will not let them go on without trading. */
-  mustTradeCards: boolean
-}
+export type GameStatus = Schemas['GameState']
+export type GamePhase = Schemas['GamePhase']
+/** 'Fixed': et sæts værdi afhænger af kortene. 'Progressive': hvert byttet sæt giver mere end det forrige. */
+export type CardTradeMode = Schemas['CardTradeMode']
+export type GameVictoryMode = Schemas['GameVictoryMode']
+export type BattleSide = Schemas['BattleSide']
+export type BonusCardType = Schemas['BonusCardType']
 
-export interface TerritoryDto {
-  id: string
-  identifier: string
-  ownerId: string | null
-  troopCount: number
-  isBlizzard: boolean
-}
+// --- Spillet ---
 
-export interface GameDto {
-  id: string
-  version: number
-  hostId: string
-  state: GameStatus
-  winnerId: string | null
-  currentPlayerId: string | null
-  currentPhase: GamePhase
-  settings: GameSettingsDto | null
-  players: PlayerDto[]
-  createdAt: string
-  startedAt: string | null
-  endedAt: string | null
-  turnStartedAt: string | null
-  /** The round of the game, counted from 1. */
-  round: number
-  /** A conquered territory waiting for the attacker to move troops in, or null. */
-  pendingConquest: PendingConquestDto | null
-  /** Card sets traded in by all players so far. */
-  cardSetsTraded: number
-  /** What the next 3 card trades give with the progressive bonus, the next one first. Empty when fixed. */
-  upcomingTradeValues: number[]
-}
+/** `mustTradeCards` er kun true for den aktuelle spiller, når backenden ikke lader dem fortsætte uden at bytte. */
+export type PlayerDto = Schemas['PlayerSummaryResponse']
+export type TerritoryDto = Schemas['TerritoryResponse']
+export type GameSettingsDto = Schemas['GameSettingResponse']
+/** `round` tælles fra 1. `upcomingTradeValues` er tom ved fast bonus. */
+export type GameDto = Schemas['GameDetailResponse']
+/** En erobring, der venter på, at angriberen flytter tropper ind. Territorie-id'er er state-id'er (TerritoryDto.id). */
+export type PendingConquestDto = Schemas['PendingConquestResponse']
 
-/** A conquest waiting for troops to move in. Territory ids are state ids (TerritoryDto.id). */
-export interface PendingConquestDto {
-  /** The territory that attacked. */
-  fromTerritoryId: string
-  /** The conquered territory. */
-  toTerritoryId: string
-  /** The limits POST .../gameplay/conquest accepts. */
-  minTroops: number
-  maxTroops: number
-}
+// --- Lobbyen ---
 
-/** Pushed by the game hub: the same shapes as GET /api/games/{id} and /territories. */
+/** En spiller, som spillisten sender den: `id` er spillerens id (ikke brugerens) og bruges til at forlade spillet. */
+export type LobbyPlayerDto = Schemas['LobbyPlayerResponse']
+/** `turnTimeLimit` er sekunder pr. tur, 0 = ingen grænse. `players` er sorteret efter turrækkefølge. */
+export type GameSummaryDto = Schemas['GameSummaryResponse']
+/** Med `color` joiner værten i samme request. */
+export type CreateGameRequest = Schemas['CreateGameRequest']
+export type JoinGameRequest = Schemas['JoinGameRequest']
+
+// --- Handlinger (territorie-id'er er state-id'er, TerritoryDto.id, ikke kortets slugs) ---
+
+export type DeployTroopsRequest = Schemas['DeployTroopsRequest']
+/** Afslutter den aktuelle fase. Skal nævne den næste fase, så en gentaget request ikke kan springe én over. */
+export type SetPhaseRequest = Schemas['SetPhaseRequest']
+/**
+ * `attackingTroopsCount` er angriberens terninger: 1-3 og færre end tropperne i territoriet.
+ * `defendingTroopsCount` er udeladt: backenden ignorerer det og bestemmer selv forsvarerens terninger.
+ */
+export type AttackRequest = Omit<Schemas['AttackRequest'], 'defendingTroopsCount'>
+export type BlitzRequest = Schemas['BlitzRequest']
+/** Flytter tropper ind i et netop erobret territorie, hvilket afslutter erobringen. */
+export type ConquestRequest = Schemas['ConquestRequest']
+export type FortifyRequest = Schemas['FortifyRequest']
+
+// --- Kamp ---
+
+/** Ét par terninger, serveren sammenlignede, og hvem der vandt det. */
+export type DiceComparisonDto = Schemas['DiceComparisonDto']
+/** `comparisons` er ét pr. par, højeste først. Terninger uden par står kun i attackerDice/defenderDice. */
+export type BattleRoundDto = Schemas['BlitzRoundDto']
+export type AttackResultDto = Schemas['AttackResultDto']
+export type BlitzResultDto = Schemas['BlitzResultDto']
+
+// --- Kort og missioner ---
+
+/** `territoryIdentifier` er kortets slug for territoriet, eller null for et joker-kort. */
+export type BonusCardDto = Schemas['BonusCardResponse']
+export type TradeCardsRequest = Schemas['TradeCardsRequest']
+/** `bonusTerritoryId` er det territorie (state-id), der fik ekstra tropper for et kort, der viser det. */
+export type TradeCardsResponse = Schemas['TradeCardsResponse']
+/** Hvad et bytte af kortene ville give. Rækkefølgen af kortene afgør, hvilket der giver bonussen. */
+export type TradePreviewResponse = Schemas['TradePreviewResponse']
+/** Reglerne for kortbytte, ens for alle spil (GET /api/rules/card-trades). */
+export type CardTradeRulesResponse = Schemas['CardTradeRulesResponse']
+export type MissionCardDto = Schemas['MissionCardResponse']
+
+// --- SignalR (håndskrevne: hubben er ikke i OpenAPI) ---
+
+/** Sendes af hubben efter hver ændring: samme former som GET /api/games/{id} og /territories. */
 export interface GameUpdate {
   game: GameDto
   territories: TerritoryDto[]
 }
 
-/** A player as the game list sends it: just enough for the lobby. */
-export interface LobbyPlayerDto {
-  /** Player id (not the user id). Used to leave the game. */
-  id: string
-  userId: string
-  color: string
-}
-
 /**
- * Sent to the game hub by the current player whenever they pick territories, so the other players
- * can follow along. Both null clears the selection.
+ * Sendes til hubben af den aktuelle spiller, når de vælger territorier, så de andre kan følge med.
+ * Begge null rydder valget.
  */
 export interface SelectTerritoriesRequest {
   sourceTerritoryId: string | null
@@ -83,193 +92,23 @@ export interface SelectTerritoriesRequest {
 }
 
 /**
- * Pushed by the game hub to the other players when the current player picks territories. Under fog
- * of war the backend leaves out (null) the territories the receiver cannot see.
+ * Sendes af hubben til de andre spillere, når den aktuelle spiller vælger territorier. Med fog of
+ * war udelader backenden (null) de territorier, modtageren ikke kan se.
  */
 export interface TerritorySelectionDto extends SelectTerritoriesRequest {
   gameId: string
   playerId: string
 }
 
-/** Why the player got cards: for a conquest in their turn, or from a player they knocked out. */
+/** Hvorfor spilleren fik kort: for en erobring i sin tur, eller fra en spiller, de slog ud. */
 export type CardsReceivedReason = 'Conquest' | 'Elimination'
 
 /**
- * Pushed by the game hub to the player who got new cards only, never to the whole game. Holds only
- * the new cards, not the whole hand. Not sent again after a reload.
+ * Sendes kun til den spiller, der fik nye kort, aldrig til hele spillet. Indeholder kun de nye kort,
+ * ikke hele hånden, og sendes ikke igen efter en genindlæsning.
  */
 export interface CardsReceivedDto {
   gameId: string
   cards: BonusCardDto[]
   reason: CardsReceivedReason
-}
-
-export interface GameSummaryDto {
-  id: string
-  hostId: string
-  state: GameStatus
-  playerCount: number
-  maxPlayers: number
-  hasFogOfWar: boolean
-  victoryMode: GameVictoryMode
-  blizzardCount: number
-  /** Seconds per turn, 0 = no limit. */
-  turnTimeLimit: number
-  createdAt: string
-  /** Sorted by turn order. */
-  players: LobbyPlayerDto[]
-}
-
-/** 'Fixed': a set's value depends on its cards. 'Progressive': each set traded gives more than the last. */
-export type CardTradeMode = 'Fixed' | 'Progressive'
-
-export interface GameSettingsDto {
-  id: string
-  gameId: string
-  maxPlayers: number
-  timer: number
-  turnTimeLimit: number
-  hasFogOfWar: boolean
-  hasMissions: boolean
-  blizzardCount: number
-  /** How many troops a traded card set gives. */
-  cardTradeMode: CardTradeMode
-}
-
-export type GameVictoryMode = 'CompleteConquest' | 'Mission'
-
-export interface CreateGameRequest {
-  maxPlayers?: number
-  timer?: number
-  turnTimeLimit?: number
-  hasFogOfWar?: boolean
-  hasMissions?: boolean
-  blizzardCount?: number
-  victoryMode?: GameVictoryMode
-  /** When set, the host joins with this color in the same request. */
-  color?: string
-  /** How many troops a traded card set gives. Always sent, as the backend has its own default. */
-  cardTradeMode?: CardTradeMode
-}
-
-export interface JoinGameRequest {
-  color: string
-}
-
-export interface DeployTroopsRequest {
-  troops: number
-}
-
-/** Ends the current phase. Must name the phase that follows, so a repeated request cannot skip one. */
-export interface SetPhaseRequest {
-  phase: GamePhase
-}
-
-// Territory ids in the requests below are territory state ids (TerritoryDto.id), not map slugs.
-
-export interface AttackRequest {
-  fromTerritoryId: string
-  toTerritoryId: string
-  /** Dice the attacker rolls: 1-3, and fewer than the troops in the attacking territory. */
-  attackingTroopsCount: number
-}
-
-export interface BlitzRequest {
-  fromTerritoryId: string
-  toTerritoryId: string
-}
-
-export type BattleSide = 'Attacker' | 'Defender'
-
-/** One pair of dice the server compared, and who won it. */
-export interface DiceComparisonDto {
-  attackerDie: number
-  defenderDie: number
-  winner: BattleSide
-}
-
-export interface BattleRoundDto {
-  attackerDice: number[]
-  defenderDice: number[]
-  attackerLosses: number
-  defenderLosses: number
-  /** One per pair, highest first. Dice without a pair are only in attackerDice/defenderDice. */
-  comparisons: DiceComparisonDto[]
-}
-
-export interface AttackResultDto extends BattleRoundDto {
-  territoryConquered: boolean
-}
-
-export interface BlitzResultDto {
-  totalAttackerLosses: number
-  totalDefenderLosses: number
-  territoryConquered: boolean
-  rounds: BattleRoundDto[]
-}
-
-/** Moves troops into a territory that was just conquered, which completes the conquest. */
-export interface ConquestRequest {
-  fromTerritoryId: string
-  toTerritoryId: string
-  movingTroopsCount: number
-}
-
-export interface FortifyRequest {
-  fromTerritoryId: string
-  toTerritoryId: string
-  troops: number
-}
-
-export type BonusCardType = 'Infantry' | 'Cavalry' | 'Artillery' | 'Wild'
-
-export interface BonusCardDto {
-  id: string
-  playerId: string | null
-  type: BonusCardType
-  /** Map slug of the territory on the card, or null for a wild card. */
-  territoryIdentifier: string | null
-  used: boolean
-}
-
-export interface TradeCardsRequest {
-  cardIds: string[]
-}
-
-export interface TradeCardsResponse {
-  troopsAwarded: number
-  /** The territory (state id) that got the extra troops for a card showing it, or null. */
-  bonusTerritoryId?: string | null
-  bonusTroops: number
-}
-
-/** What trading the given cards would give. The order of the cards decides which one gives the bonus. */
-export interface TradePreviewResponse {
-  /** The cards are three valid cards from the player's own hand. */
-  isValid: boolean
-  troops: number | null
-  /** The territory (state id) that would get the extra troops, or null. */
-  bonusTerritoryId: string | null
-  bonusTroops: number
-}
-
-/** The card trade rules, the same for every game (GET /api/rules/card-trades). */
-export interface CardTradeRulesResponse {
-  /** Every kind of set and what it gives with the fixed bonus. */
-  fixedSets: { types: BonusCardType[]; troops: number }[]
-  /** The first values with the progressive bonus. */
-  firstProgressiveValues: number[]
-  /** The extra troops on a territory the player holds, for a traded card showing it. */
-  ownedTerritoryBonus: number
-  cardsPerTrade: number
-  /** A player holding this many cards must trade. */
-  forcedTradeHandSize: number
-}
-
-export interface MissionCardDto {
-  id: string
-  playerId: string | null
-  title: string
-  description: string
-  isCompleted: boolean
 }
