@@ -182,7 +182,8 @@ export default function GamePage() {
                   onDone={hand.dismissNewCards}
                 />
               )}
-              {me && isPlaying && (
+              {/* Everyone watching sees the dice, also a host who is not playing. */}
+              {isPlaying && (
                 <AttackDice reveal={attackReveal} players={board.players} scale={scale} />
               )}
               {/* The new cards first, so they can be seen before the next player's turn is shown. */}

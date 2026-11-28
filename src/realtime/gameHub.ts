@@ -1,6 +1,7 @@
 import { API_BASE_URL, HUB_URLS } from '../api/config'
 import { getValidAccessToken } from '../api/auth/session'
 import type {
+  AttackRolledDto,
   CardsReceivedDto,
   GameUpdate,
   SelectTerritoriesRequest,
@@ -19,6 +20,11 @@ export type GameHubEvents = {
    * from a player they knocked out. Comes after the GameUpdated for the same change.
    */
   CardsReceived: (received: CardsReceivedDto) => void
+  /**
+   * Sent to the other players when someone makes a single attack roll, right before the GameUpdated
+   * for the same attack, so they can watch the dice too.
+   */
+  AttackRolled: (roll: AttackRolledDto) => void
 }
 
 // Methods the client calls on the server.

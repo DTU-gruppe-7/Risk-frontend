@@ -138,7 +138,8 @@ const brokenDice = (dice: DuelDie[], struckPairs: number) =>
   dice.slice(0, struckPairs).filter((die) => die.outcome === 'lost').length
 
 /**
- * The player's latest attack roll, and the board as it should look while the roll is shown.
+ * The latest attack roll (the player's own or another player's), and the board as it should look
+ * while the roll is shown.
  *
  * The server answers an attack at once, but its result must not show before the dice do. So until
  * the pairs have fought, the attacking and the attacked territory are shown as they were when the
@@ -150,7 +151,7 @@ export function useAttackReveal(
   territories: TerritoryState[],
   pendingConquest: PendingConquestDto | null,
 ) {
-  const roll = useAttackRoll(gameId)
+  const roll = useAttackRoll(gameId, territories)
   const { step, struckPairs } = useRollProgress(roll)
   const duel = roll?.round && duelOf(roll.round)
   /** True until the dice have fought, so nothing may show the result yet. */
