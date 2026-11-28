@@ -2174,13 +2174,11 @@ export interface components {
         };
         CreateGameRequest: {
             /** Format: int32 */
-            maxPlayers: null | number;
+            maxPlayers?: null | number;
             /** Format: int32 */
-            timer: null | number;
-            /** Format: int32 */
-            turnTimeLimit: null | number;
-            hasFogOfWar: null | boolean;
-            hasMissions: null | boolean;
+            turnTimeLimit?: null | number;
+            hasFogOfWar?: null | boolean;
+            hasMissions?: null | boolean;
             /** Format: int32 */
             blizzardCount?: null | number;
             victoryMode?: null | components["schemas"]["GameVictoryMode"];
@@ -2245,8 +2243,6 @@ export interface components {
             gameId: string;
             /** Format: int32 */
             maxPlayers: number;
-            /** Format: int32 */
-            timer: number;
             /** Format: int32 */
             turnTimeLimit: number;
             hasFogOfWar: boolean;
@@ -2423,8 +2419,6 @@ export interface components {
         UpdateGameSettingRequest: {
             /** Format: int32 */
             maxPlayers: number;
-            /** Format: int32 */
-            timer: number;
             /** Format: int32 */
             turnTimeLimit: number;
             hasFogOfWar: boolean;
