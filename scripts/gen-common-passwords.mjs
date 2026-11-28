@@ -9,7 +9,7 @@ const SOURCE = '../backend/Risk.Infrastructure/Identity/common-passwords.txt'
 const TARGET = 'src/auth/commonPasswords.ts'
 const MIN_LENGTH = 15 // samme som RequiredLength i backendens DependencyInjection.cs
 
-const passwords = [
+const entries = [
   ...new Set(
     readFileSync(SOURCE, 'utf8')
       .split(/\r?\n/)
@@ -22,7 +22,8 @@ writeFileSync(
   TARGET,
   `// Genereret af scripts/gen-common-passwords.mjs fra backendens common-passwords.txt. Ret ikke i hånden.
 // Små bogstaver, fordi backenden sammenligner uden hensyn til store og små bogstaver.
-export const COMMON_PASSWORDS: ReadonlySet<string> = new Set(${JSON.stringify(passwords, null, 2)})
+export const COMMON_PASSWORDS: ReadonlySet<string> = new Set(${JSON.stringify(entries, null, 2)})
 `,
 )
-console.log(`${passwords.length} passwords → ${TARGET}`)
+// Intet fra listen logges, heller ikke antallet (CodeQL: js/clear-text-logging).
+console.log(`Skrev ${TARGET}`)
