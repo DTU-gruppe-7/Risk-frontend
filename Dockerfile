@@ -4,7 +4,7 @@
 # og så Dependabot kan finde og opdatere dem.
 
 # ---------- Build ----------
-FROM node:24-bookworm-slim@sha256:a5f4366e834695d5f363b920c104953a535d3a9864d1bdf74566a0ebe01daee5 AS build
+FROM node:26-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -16,12 +16,13 @@ COPY . .
 RUN npm run build
 
 # ---------- Runtime ----------
-FROM nginxinc/nginx-unprivileged:stable-alpine@sha256:782bb89768cc87b7f95c18b95baa1af250e5d451f26794f59363540161147c01 AS runtime
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Chainguards nginx-image: kun nginx og dets biblioteker, ingen shell og ingen
+# pakkemanager. Det genbygges dagligt med sikkerhedsrettelser, og Dependabot bumper
+# digestet. Uden shell er der ingen HEALTHCHECK i imaget; /healthz tjekkes udefra.
+FROM cgr.dev/chainguard/nginx:latest@sha256:ba5aa74c274cd201b614f2dc2817fe5de5e58f7bd249a7b81ca07b7f181f8ed7 AS runtime
+COPY nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /app/dist /usr/share/nginx/html
-# Imaget kører allerede som uid 101, men det skrives eksplicit, så det er tydeligt
-# ved review og ikke afhænger af base-imagets standard
-USER 101
+# Imaget kører allerede som uid 65532 (nonroot), men det skrives eksplicit, så det er
+# tydeligt ved review og ikke afhænger af base-imagets standard
+USER 65532
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1

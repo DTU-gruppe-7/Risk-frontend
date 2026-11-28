@@ -15,21 +15,39 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, format og build
+    name: Lint, format, test og build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
       # --ignore-scripts: ingen husky og ingen postinstall-scripts fra tredjepartspakker
       - run: npm ci --ignore-scripts
       - run: npm run format:check
       - run: npm run lint -- --max-warnings=0
+      - run: npm run coverage
+
+      - name: Coverage-rapport
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        run: |
+          {
+            echo '## Frontend coverage'
+            echo ''
+            echo '| Fil | Linjer | Branches | Funktioner |'
+            echo '|---|---|---|---|'
+            jq -r '
+              to_entries
+              | map(select(.key == "total" or .value.lines.pct > 0))
+              | .[]
+              | (.key | split("/src/") | last) as $fil
+              | "| \($fil) | \(.value.lines.pct)% | \(.value.branches.pct)% | \(.value.functions.pct)% |"
+            ' coverage/coverage-summary.json
+          } >> "$GITHUB_STEP_SUMMARY"
       - run: npm run build
 
   smoke-test:
@@ -37,15 +55,18 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write # upload af Trivy-resultater til code scanning
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Byg image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           tags: risk-frontend:ci
@@ -55,7 +76,7 @@ jobs:
 
       - name: Start med produktions-hærdning og tjek
         run: |
-          test "$(docker image inspect risk-frontend:ci --format '{{.Config.User}}')" = "101"
+          test "$(docker image inspect risk-frontend:ci --format '{{.Config.User}}')" = "65532"
           docker run -d --name fe -p 8080:8080 \
             --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
             risk-frontend:ci
@@ -63,26 +84,63 @@ jobs:
           curl -fsS -o /dev/null http://localhost:8080/
           curl -fsS -o /dev/null http://localhost:8080/en/dyb/rute     # SPA-fallback
 
+      - name: Tjek security headers og caching
+        run: |
+          headers() { curl -fsS -o /dev/null -D - "http://localhost:8080$1" | tr -d '\r'; }
+          for path in / /en/dyb/rute; do
+            h="$(headers "$path")"
+            echo "$h" | grep -qi "^content-security-policy: .*frame-ancestors 'none'"
+            echo "$h" | grep -qi '^x-content-type-options: nosniff'
+            echo "$h" | grep -qi '^referrer-policy: strict-origin-when-cross-origin'
+            echo "$h" | grep -qi '^cache-control: no-cache'
+          done
+          asset="$(curl -fsS http://localhost:8080/ | grep -o '/assets/[^"]*\.js' | head -n 1)"
+          h="$(headers "$asset")"
+          echo "$h" | grep -qi '^cache-control: public, max-age=31536000, immutable'
+          echo "$h" | grep -qi '^content-security-policy: '
+
+      - name: Tjek PWA-filer
+        run: |
+          headers() { curl -fsS -o /dev/null -D - "http://localhost:8080$1" | tr -d '\r'; }
+          headers /manifest.webmanifest | grep -qi '^content-type: application/manifest+json'
+          headers /sw.js | grep -qi '^cache-control: no-cache'
+          html="$(curl -fsS http://localhost:8080/)"
+          echo "$html" | grep -q '<html lang="da"'
+          echo "$html" | grep -q 'rel="manifest"'
+
       - name: Container-log ved fejl
         if: failure()
         run: docker logs fe || true
 
+      # Rapporterer, men blokerer ikke: CVE'er i base-imaget opstår uafhængigt af PR'et og
+      # skal ikke stoppe urelateret arbejde. Fundene vises på PR'et via code scanning.
+      # Den blokerende scanning sker i CD, før et image pushes, og i trivy.yml hver nat.
       - name: Trivy-scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: risk-frontend:ci
           severity: CRITICAL,HIGH
           ignore-unfixed: true
-          exit-code: '1'
+          format: sarif
+          output: trivy.sarif
+          limit-severities-for-sarif: true
+          exit-code: '0'
+
+      - name: Upload Trivy-resultater
+        if: always() && hashFiles('trivy.sarif') != ''
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4
+        with:
+          sarif_file: trivy.sarif
+          category: trivy-image
 
   dependency-review:
     name: Dependency review
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v4
         with:
           fail-on-severity: high

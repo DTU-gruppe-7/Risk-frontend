@@ -5,9 +5,13 @@ export const API_BASE_URL: string = import.meta.env.VITE_API_URL ?? ''
 
 export const AUTH_ENDPOINTS = {
   login: '/api/auth/login',
-  register: '/api/auth/regiser',
+  register: '/api/auth/register',
   refresh: '/api/auth/refresh',
   logout: '/api/auth/logout',
+  confirmEmail: '/api/auth/confirm-email',
+  resendConfirmation: '/api/auth/resend-confirmation',
+  forgotPassword: '/api/auth/forgot-password',
+  resetPassword: '/api/auth/reset-password',
 } as const
 
 export const HUB_URLS = {

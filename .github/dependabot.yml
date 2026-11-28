@@ -14,15 +14,32 @@ updates:
         patterns: ['eslint*', '@eslint/*', 'typescript-eslint', 'prettier*']
       build:
         patterns: ['vite', '@vitejs/*', 'typescript', 'tailwindcss', '@tailwindcss/*']
+    ignore:
+      # typescript-eslint 8.x understøtter kun TypeScript < 6.1
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      # Typerne skal matche Node-versionen i Dockerfile
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: docker
     directory: /
     target-branch: develop
+    # Dagligt: base-images genbygges med sikkerhedsrettelser (Chainguard hver dag), og
+    # CD's Trivy-gate blokerer deploy, indtil digestet er bumpet
     schedule:
-      interval: weekly
+      interval: daily
+    ignore:
+      # Kun LTS-versioner af Node; skift major manuelt sammen med @types/node
+      - dependency-name: 'node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
     target-branch: develop
     schedule:
       interval: weekly
+    groups:
+      # init og analyze skal have samme version, ellers fejler CodeQL
+      codeql:
+        patterns: ['github/codeql-action*']

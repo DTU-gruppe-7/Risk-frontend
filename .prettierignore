@@ -3,3 +3,4 @@ src/types/backend.d.ts
 src/feature/map/geometry.ts
 src/feature/map/seaRoutes.ts
 package-lock.json
+src/auth/commonPasswords.ts
