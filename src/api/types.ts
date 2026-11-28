@@ -1,27 +1,17 @@
-// Contract for the auth endpoints. Replace with the generated types in
-// src/types/backend.d.ts (npm run gen:api) once the endpoints exist in the backend.
+// Auth-kontrakten kommer fra backendens openapi.json (src/types/backend.d.ts, `npm run gen:api`).
+// Navnene her er frontendens egne, så resten af koden ikke skal kende backendens klassenavne,
+// og så en ændring i backenden viser sig som en typefejl ved `npm run build`.
+import type { Schemas } from './schema'
 
-export interface AuthUser {
-  id: string // Domain User id (not ApplicationUser), so it matches player ids
-  userName: string
-  email: string
-}
+/** Domænets bruger-id (ikke ApplicationUser), så det passer med spillernes `userId`. */
+export type AuthUser = Schemas['AuthUserResponse']
 
-export interface LoginRequest {
-  email: string
-  password: string
-}
+export type LoginRequest = Schemas['LoginRequest']
 
-export interface RegisterRequest {
-  email: string
-  userName: string
-  password: string
-}
+export type RegisterRequest = Schemas['RegisterRequest']
 
-// Login, register and refresh all return this.
-// The refresh token is NOT included here. The backend sets it as an HttpOnly cookie,
-// so JavaScript can never read it.
-export interface AuthResponse {
-  accessToken: string
-  user: AuthUser
-}
+/**
+ * Login, registrering og refresh returnerer dette. Refresh-tokenet er ikke med: backenden sætter
+ * det som en HttpOnly-cookie, så JavaScript (og dermed XSS) aldrig kan læse det.
+ */
+export type AuthResponse = Schemas['AuthResponse']
