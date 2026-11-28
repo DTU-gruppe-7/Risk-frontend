@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { queryKeys } from '../api/query/queryKeys'
-import { useAuth, useLogout } from '../auth/useAuth'
+import { describeAuthError } from '../auth/authErrors'
+import { useAuth, useForgotPassword, useLogout } from '../auth/useAuth'
 import { createGame, joinGame, leaveGame, startGame } from '../feature/game/mutations'
 import { gamesQuery, territoriesQuery } from '../feature/game/queries'
 import CreateGamePanel from '../feature/lobby/CreateGamePanel'
@@ -17,6 +18,8 @@ function App() {
   const queryClient = useQueryClient()
   const { user } = useAuth()
   const logoutMutation = useLogout()
+  // The password is changed through the same mail link as "Glemt password", so the mail proves it is them.
+  const changePasswordMutation = useForgotPassword()
   // Poll so games others create, join or start show up without pressing "Opdater".
   // TanStack Query pauses the polling while the tab is in the background.
   const games = useQuery({ ...gamesQuery(), refetchInterval: LOBBY_POLL_INTERVAL_MS })
@@ -76,17 +79,37 @@ function App() {
             RISK
           </h1>
           {user && (
-            <p className="mt-3 text-stone-300">
-              Velkommen, <span className="font-medium text-amber-100">{user.userName}</span>
-              <button
-                type="button"
-                onClick={() => logoutMutation.mutate()}
-                disabled={logoutMutation.isPending}
-                className="ml-3 text-sm text-stone-400 underline hover:text-white disabled:opacity-50"
-              >
-                Log ud
-              </button>
-            </p>
+            <>
+              <p className="mt-3 text-stone-300">
+                Velkommen, <span className="font-medium text-amber-100">{user.userName}</span>
+                <button
+                  type="button"
+                  onClick={() => changePasswordMutation.mutate({ email: user.email })}
+                  disabled={changePasswordMutation.isPending || changePasswordMutation.isSuccess}
+                  className="ml-3 text-sm text-stone-400 underline hover:text-white disabled:opacity-50"
+                >
+                  Skift password
+                </button>
+                <button
+                  type="button"
+                  onClick={() => logoutMutation.mutate()}
+                  disabled={logoutMutation.isPending}
+                  className="ml-3 text-sm text-stone-400 underline hover:text-white disabled:opacity-50"
+                >
+                  Log ud
+                </button>
+              </p>
+              {changePasswordMutation.isSuccess && (
+                <p role="status" className="mt-2 text-sm text-emerald-200">
+                  Vi har sendt et link til {user.email}, hvor du kan vælge et nyt password.
+                </p>
+              )}
+              {changePasswordMutation.error && (
+                <p role="alert" className="mt-2 text-sm text-red-200">
+                  {describeAuthError(changePasswordMutation.error).message}
+                </p>
+              )}
+            </>
           )}
         </header>
 

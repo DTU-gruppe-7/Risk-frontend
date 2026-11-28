@@ -7,16 +7,11 @@ import type {
   CreateGameRequest,
   GameVictoryMode,
 } from '../game/types'
-import {
-  ChoiceCards,
-  ColorPicker,
-  ErrorText,
-  FieldLabel,
-  Panel,
-  PrimaryButton,
-  Segmented,
-  Toggle,
-} from './ui'
+import { PrimaryButton } from '../../ui/buttons'
+import { ErrorText } from '../../ui/feedback'
+import { FieldLabel } from '../../ui/fields'
+import { Panel } from '../../ui/Panel'
+import { ChoiceCards, ColorPicker, Segmented, Toggle } from './ui'
 import { loadLastGameSettings, saveLastGameSettings } from './lastGameSettings'
 import type { PlayerColor } from './playerColors'
 

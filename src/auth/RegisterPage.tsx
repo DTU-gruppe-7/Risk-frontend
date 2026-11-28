@@ -1,79 +1,104 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { PrimaryButton } from '../ui/buttons'
+import { Alert } from '../ui/feedback'
+import { PasswordField, TextField } from '../ui/fields'
+import { AuthLayout, linkClass } from './AuthLayout'
+import { describeAuthError } from './authErrors'
+import { PasswordChecklist } from './PasswordChecklist'
+import { isPasswordAcceptable, passwordRequirements } from './passwordRequirements'
 import { useRegister } from './useAuth'
-import { isApiError } from '../api/errors'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
   const registerMutation = useRegister()
+  const checklistId = useId()
   const [userName, setUserName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
+  const requirements = passwordRequirements(password, email)
+  const canSubmit =
+    userName.trim() !== '' && email.trim() !== '' && isPasswordAcceptable(password, email)
+
+  // The backend's errors are about what was submitted, so they go away once the user changes something.
+  function edit(setter: (value: string) => void, value: string) {
+    setter(value)
+    if (registerMutation.error) registerMutation.reset()
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!canSubmit) return
     registerMutation.mutate(
-      { userName, email, password },
-      { onSuccess: () => navigate({ to: '/' }) },
+      { userName: userName.trim(), email: email.trim(), password },
+      {
+        onSuccess: (response) =>
+          navigate({ to: '/check-email', search: { email: response.email } }),
+      },
     )
   }
 
-  return (
-    <main className="flex h-screen items-center justify-center bg-stone-900">
-      <form
-        onSubmit={handleSubmit}
-        className="flex w-80 flex-col gap-3 rounded bg-stone-800 p-6 text-stone-100"
-      >
-        <h1 className="text-xl">Opret bruger</h1>
-        <input
-          required
-          placeholder="Brugernavn"
-          autoComplete="username"
-          value={userName}
-          onChange={(event) => setUserName(event.target.value)}
-          className="rounded bg-stone-700 px-2 py-1"
-        />
-        <input
-          required
-          type="email"
-          placeholder="E-mail"
-          autoComplete="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          className="rounded bg-stone-700 px-2 py-1"
-        />
-        <input
-          required
-          minLength={15}
-          type="password"
-          placeholder="Adgangskode (mindst 15 tegn)"
-          autoComplete="new-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          className="rounded bg-stone-700 px-2 py-1"
-        />
-        <button
-          disabled={registerMutation.isPending}
-          className="rounded bg-emerald-700 py-1 hover:bg-emerald-600 disabled:opacity-50"
-        >
-          Opret bruger
-        </button>
-        {registerMutation.error && (
-          <ul className="text-red-400">
-            {errorMessages(registerMutation.error).map((message) => (
-              <li key={message}>{message}</li>
-            ))}
-          </ul>
-        )}
-        <Link to="/login" className="text-center text-stone-300 hover:text-white">
-          Har du allerede en bruger? Log ind
-        </Link>
-      </form>
-    </main>
-  )
-}
+  const error = registerMutation.error ? describeAuthError(registerMutation.error) : null
 
-function errorMessages(error: Error): string[] {
-  if (isApiError(error) && error.problem?.errors) return Object.values(error.problem.errors).flat()
-  return [error.message]
+  return (
+    <AuthLayout
+      title="Opret bruger"
+      eyebrow="Ny general"
+      footer={
+        <>
+          Har du allerede en bruger?{' '}
+          <Link to="/login" className={linkClass}>
+            Log ind
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+        <TextField
+          label="Brugernavn"
+          autoComplete="nickname"
+          required
+          autoFocus
+          value={userName}
+          onChange={(e) => edit(setUserName, e.target.value)}
+          error={error?.fields.userName}
+        />
+        <TextField
+          label="Email"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => edit(setEmail, e.target.value)}
+          error={error?.fields.email}
+        />
+        <div>
+          <PasswordField
+            label="Password"
+            autoComplete="new-password"
+            required
+            value={password}
+            onChange={(e) => edit(setPassword, e.target.value)}
+            error={error?.fields.password}
+            describedBy={checklistId}
+          />
+          <PasswordChecklist id={checklistId} requirements={requirements} />
+        </div>
+
+        {error?.message && <Alert tone="error">{error.message}</Alert>}
+
+        <PrimaryButton
+          type="submit"
+          disabled={registerMutation.isPending || !canSubmit}
+          className="mt-1"
+        >
+          {registerMutation.isPending ? 'Opretter…' : 'Opret bruger'}
+        </PrimaryButton>
+        <p className="text-center text-xs text-stone-400">
+          Vi sender en mail med et link, som du skal åbne, før du kan logge ind.
+        </p>
+      </form>
+    </AuthLayout>
+  )
 }

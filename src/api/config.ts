@@ -8,6 +8,10 @@ export const AUTH_ENDPOINTS = {
   register: '/api/auth/register',
   refresh: '/api/auth/refresh',
   logout: '/api/auth/logout',
+  confirmEmail: '/api/auth/confirm-email',
+  resendConfirmation: '/api/auth/resend-confirmation',
+  forgotPassword: '/api/auth/forgot-password',
+  resetPassword: '/api/auth/reset-password',
 } as const
 
 export const HUB_URLS = {

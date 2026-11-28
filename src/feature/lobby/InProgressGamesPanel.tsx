@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import type { GameSummaryDto } from '../game/types'
-import { Panel } from './ui'
+import { Panel } from '../../ui/Panel'
 
 /** Started games the user plays in, so they can get back into one. */
 export default function InProgressGamesPanel({ games }: { games: GameSummaryDto[] }) {
