@@ -5,13 +5,14 @@ import { Alert } from '../ui/feedback'
 import { PasswordField } from '../ui/fields'
 import { AuthLayout, linkClass } from './AuthLayout'
 import { describeAuthError } from './authErrors'
+import { useLinkParams } from './linkParams'
 import { PasswordChecklist } from './PasswordChecklist'
 import { isPasswordAcceptable, passwordRequirements } from './passwordRequirements'
 import { useAuth, useResetPassword } from './useAuth'
 
 /** The page the link in the reset mail opens: choose a new password. */
 export default function ResetPasswordPage() {
-  const { userId, token } = useSearch({ from: '/reset-password' })
+  const { userId, token } = useLinkParams(useSearch({ from: '/reset-password' }))
   const navigate = useNavigate()
   const { user } = useAuth()
   const resetMutation = useResetPassword()

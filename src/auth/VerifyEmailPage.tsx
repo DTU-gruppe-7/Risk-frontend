@@ -5,6 +5,7 @@ import { Alert } from '../ui/feedback'
 import { TextField } from '../ui/fields'
 import { AuthLayout, linkClass } from './AuthLayout'
 import { describeAuthError } from './authErrors'
+import { useLinkParams } from './linkParams'
 import { useConfirmEmail, useResendConfirmation } from './useAuth'
 
 /**
@@ -12,7 +13,7 @@ import { useConfirmEmail, useResendConfirmation } from './useAuth'
  * so the link leads straight to the lobby.
  */
 export default function VerifyEmailPage() {
-  const { userId, token } = useSearch({ from: '/verify-email' })
+  const { userId, token } = useLinkParams(useSearch({ from: '/verify-email' }))
   const navigate = useNavigate()
   const confirmMutation = useConfirmEmail()
   const { mutate } = confirmMutation
