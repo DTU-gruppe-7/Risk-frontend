@@ -112,3 +112,21 @@ export interface CardsReceivedDto {
   cards: BonusCardDto[]
   reason: CardsReceivedReason
 }
+
+/**
+ * Sendes af hubben til de andre deltagere, når en spiller kaster terninger i et enkelt angreb (ikke
+ * blitz), lige før GameUpdated for samme angreb. Troppetallene er fra før kastet, så terningerne kan
+ * vises, før resultatet ses på kortet. Med fog of war får kun de, der kan se begge territorier, den
+ * (forsvareren får den altid). Territorie-id'er er state-id'er (TerritoryDto.id).
+ */
+export interface AttackRolledDto {
+  gameId: string
+  attackerPlayerId: string
+  defenderPlayerId: string | null
+  fromTerritoryId: string
+  toTerritoryId: string
+  fromTroopsBefore: number
+  toTroopsBefore: number
+  round: BattleRoundDto
+  territoryConquered: boolean
+}

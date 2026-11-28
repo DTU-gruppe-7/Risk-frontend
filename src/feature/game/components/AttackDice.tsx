@@ -136,7 +136,7 @@ function TumblingDice({ count, color }: { count: number; color: string }) {
 }
 
 /**
- * The player's latest attack roll, in the middle of the map: the dice tumble until the server has
+ * The latest attack roll, the player's own or another player's, in the middle of the map: the dice tumble until the server has
  * rolled them, land on their values, and then the winning die of each pair smashes the one it
  * beat. Then the dice fade away. The steps are timed by useAttackReveal, which also holds the
  * result back on the board until the dice have shown it. A blitz is only shown in the side bar.
