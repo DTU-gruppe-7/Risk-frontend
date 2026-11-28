@@ -75,6 +75,8 @@ const checkEmailRoute = createRoute({
 
 // The pages the links in the mails open. No redirect when logged in: the link must work anyway,
 // e.g. "Skift adgangskode" from the lobby, or a mail opened in a browser where someone is logged in.
+// userId and token come in the URL fragment (see auth/linkParams.ts). validateSearch only reads
+// links mailed before that change, which carried them in the query string.
 const verifyEmailRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'verify-email',
