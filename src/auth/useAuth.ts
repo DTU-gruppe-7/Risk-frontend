@@ -1,6 +1,14 @@
 import { useSyncExternalStore } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { login, logout, register } from '../api/auth/auth'
+import {
+  confirmEmail,
+  forgotPassword,
+  login,
+  logout,
+  register,
+  resendConfirmation,
+  resetPassword,
+} from '../api/auth/auth'
 import { getSession, subscribeSession } from '../api/auth/session'
 
 /** The current user. Re-renders when the session changes (login, logout, refresh). */
@@ -18,6 +26,22 @@ export function useLogin() {
 
 export function useRegister() {
   return useMutation({ mutationFn: register })
+}
+
+export function useConfirmEmail() {
+  return useMutation({ mutationFn: confirmEmail })
+}
+
+export function useResendConfirmation() {
+  return useMutation({ mutationFn: resendConfirmation })
+}
+
+export function useForgotPassword() {
+  return useMutation({ mutationFn: forgotPassword })
+}
+
+export function useResetPassword() {
+  return useMutation({ mutationFn: resetPassword })
 }
 
 export function useLogout() {

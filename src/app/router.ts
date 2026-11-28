@@ -10,7 +10,6 @@ import {
 import { getSession, subscribeSession } from '../api/auth/session'
 import { queryClient } from '../api/query/queryClient'
 import LoginPage from '../auth/LoginPage'
-import RegisterPage from '../auth/RegisterPage'
 import { gameQuery } from '../feature/game/queries'
 import { mapQuery } from '../feature/map/queries'
 import App from './App'
@@ -23,21 +22,34 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
   component: Outlet,
 })
 
+/** A non-empty string from the URL, or undefined. */
+function text(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() !== '' ? value : undefined
+}
+
+// The login pages show the blurred board behind them. They must still work if the map cannot be
+// loaded (e.g. the backend is down), so a failure here is ignored and the page is shown without it.
+const prefetchMap = ({ context }: { context: RouterContext }) =>
+  context.queryClient.ensureQueryData(mapQuery()).catch(() => undefined)
+
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'login',
   // Only allow relative paths, so the login page cannot redirect to another site.
-  validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { redirect?: string; reset?: boolean } => ({
     redirect:
       typeof search.redirect === 'string' &&
       search.redirect.startsWith('/') &&
       !search.redirect.startsWith('//')
         ? search.redirect
         : undefined,
+    // Set after a password reset, to show "Dit password er ændret".
+    reset: search.reset === true || search.reset === 'true' ? true : undefined,
   }),
   beforeLoad: ({ search }) => {
     if (getSession()) throw redirect({ href: search.redirect ?? '/' })
   },
+  loader: prefetchMap,
   component: LoginPage,
 })
 
@@ -47,7 +59,52 @@ const registerRoute = createRoute({
   beforeLoad: () => {
     if (getSession()) throw redirect({ to: '/' })
   },
-  component: RegisterPage,
+  loader: prefetchMap,
+  component: lazyRouteComponent(() => import('../auth/RegisterPage')),
+})
+
+const checkEmailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'check-email',
+  validateSearch: (search: Record<string, unknown>): { email?: string } => ({
+    email: text(search.email),
+  }),
+  loader: prefetchMap,
+  component: lazyRouteComponent(() => import('../auth/CheckEmailPage')),
+})
+
+// The pages the links in the mails open. No redirect when logged in: the link must work anyway,
+// e.g. "Skift adgangskode" from the lobby, or a mail opened in a browser where someone is logged in.
+const verifyEmailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'verify-email',
+  validateSearch: (search: Record<string, unknown>): { userId?: string; token?: string } => ({
+    userId: text(search.userId),
+    token: text(search.token),
+  }),
+  loader: prefetchMap,
+  component: lazyRouteComponent(() => import('../auth/VerifyEmailPage')),
+})
+
+const forgotPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'forgot-password',
+  validateSearch: (search: Record<string, unknown>): { email?: string } => ({
+    email: text(search.email),
+  }),
+  loader: prefetchMap,
+  component: lazyRouteComponent(() => import('../auth/ForgotPasswordPage')),
+})
+
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'reset-password',
+  validateSearch: (search: Record<string, unknown>): { userId?: string; token?: string } => ({
+    userId: text(search.userId),
+    token: text(search.token),
+  }),
+  loader: prefetchMap,
+  component: lazyRouteComponent(() => import('../auth/ResetPasswordPage')),
 })
 
 // Layout route without a path: every child requires a logged-in user.
@@ -85,6 +142,10 @@ const gameRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   loginRoute,
   registerRoute,
+  checkEmailRoute,
+  verifyEmailRoute,
+  forgotPasswordRoute,
+  resetPasswordRoute,
   authenticatedRoute.addChildren([lobbyRoute, gameRoute]),
 ])
 

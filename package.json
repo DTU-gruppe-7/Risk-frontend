@@ -17,6 +17,7 @@
     "format:check": "prettier --check .",
     "preview": "vite preview",
     "gen:api": "openapi-typescript ../backend/Risk.Api/openapi.json -o src/types/backend.d.ts",
+    "gen:passwords": "node scripts/gen-common-passwords.mjs",
     "prepare": "husky"
   },
   "dependencies": {

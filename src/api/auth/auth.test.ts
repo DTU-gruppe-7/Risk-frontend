@@ -1,5 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { login, logout, restoreSession } from './auth'
+import {
+  confirmEmail,
+  forgotPassword,
+  login,
+  logout,
+  register,
+  resendConfirmation,
+  resetPassword,
+  restoreSession,
+} from './auth'
 import { getSession, setSession } from './session'
 
 const USER = { id: 'u1', userName: 'alice', email: 'alice@example.com' }
@@ -73,5 +82,94 @@ describe('restoreSession', () => {
     )
 
     expect(await restoreSession()).toBeNull()
+  })
+})
+
+describe('register', () => {
+  it('does not log in: the email must be confirmed first', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify({ email: USER.email }), { status: 202 }),
+        ),
+    )
+
+    const response = await register({
+      userName: 'alice',
+      email: USER.email,
+      password: 'x'.repeat(15),
+    })
+
+    expect(response).toEqual({ email: USER.email })
+    expect(getSession()).toBeNull()
+  })
+})
+
+describe('confirmEmail', () => {
+  it('logs in with the values from the link', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValueOnce(authResponse())
+    vi.stubGlobal('fetch', fetchMock)
+
+    const user = await confirmEmail({ userId: 'id-1', token: 'tok' })
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/auth/confirm-email')
+    expect(JSON.parse(String(init?.body))).toEqual({ userId: 'id-1', token: 'tok' })
+    expect(init?.credentials).toBe('include')
+    expect(user).toEqual(USER)
+    expect(getSession()?.user).toEqual(USER)
+  })
+
+  it('keeps the session empty and passes on the code when the link is invalid', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify({ status: 400, code: 'InvalidToken' }), { status: 400 }),
+        ),
+    )
+
+    await expect(confirmEmail({ userId: 'id-1', token: 'old' })).rejects.toMatchObject({
+      status: 400,
+      problem: { code: 'InvalidToken' },
+    })
+    expect(getSession()).toBeNull()
+  })
+})
+
+describe('resetPassword', () => {
+  it('ends the local session, because the backend ends every login', async () => {
+    setSession({ accessToken: token(), user: USER })
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await resetPassword({ userId: 'id-1', token: 'tok', newPassword: 'a new long password' })
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/auth/reset-password')
+    expect(getSession()).toBeNull()
+  })
+})
+
+describe('forgotPassword and resendConfirmation', () => {
+  it('post the email and accept an empty 202', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 202 }))
+      .mockResolvedValueOnce(new Response(null, { status: 202 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await forgotPassword({ email: USER.email })
+    await resendConfirmation({ email: USER.email })
+
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      '/api/auth/forgot-password',
+      '/api/auth/resend-confirmation',
+    ])
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ email: USER.email })
   })
 })

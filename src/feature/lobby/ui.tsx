@@ -1,50 +1,5 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { PLAYER_COLORS, type PlayerColor } from './playerColors'
-
-/** A frosted panel floating over the map. */
-export function Panel({
-  title,
-  eyebrow,
-  action,
-  children,
-  className = '',
-}: {
-  title: string
-  eyebrow?: string
-  action?: ReactNode
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <section
-      className={`relative rounded-2xl border border-amber-100/15 bg-stone-950/60 p-6 shadow-2xl ring-1 shadow-black/60 ring-white/5 backdrop-blur-md ring-inset ${className}`}
-    >
-      {/* thin gold line along the top edge */}
-      <div className="absolute inset-x-6 top-0 h-px bg-linear-to-r from-transparent via-amber-300/50 to-transparent" />
-      <header className="mb-5 flex items-end justify-between gap-3">
-        <div>
-          {eyebrow && (
-            <p className="text-xs font-semibold tracking-[0.2em] text-amber-300/70 uppercase">
-              {eyebrow}
-            </p>
-          )}
-          <h2 className="font-serif text-2xl text-amber-50">{title}</h2>
-        </div>
-        {action}
-      </header>
-      {children}
-    </section>
-  )
-}
-
-export function FieldLabel({ children, hint }: { children: ReactNode; hint?: string }) {
-  return (
-    <div className="mb-2 flex items-baseline justify-between gap-2">
-      <span className="text-sm font-medium text-stone-200">{children}</span>
-      {hint && <span className="text-xs text-stone-400">{hint}</span>}
-    </div>
-  )
-}
 
 /** A row of buttons where exactly one is chosen. */
 export function Segmented<T extends string | number>({
@@ -204,29 +159,6 @@ export function Toggle({
         />
       </span>
     </button>
-  )
-}
-
-export function PrimaryButton({
-  children,
-  className = '',
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button
-      {...props}
-      className={`rounded-xl bg-linear-to-b from-amber-300 to-amber-600 px-5 py-3 font-serif text-lg font-semibold text-stone-950 shadow-lg shadow-amber-900/40 transition hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100 ${className}`}
-    >
-      {children}
-    </button>
-  )
-}
-
-export function ErrorText({ error }: { error: Error }) {
-  return (
-    <p role="alert" className="mt-3 rounded-lg bg-red-950/60 px-3 py-2 text-sm text-red-200">
-      {error.message}
-    </p>
   )
 }
 

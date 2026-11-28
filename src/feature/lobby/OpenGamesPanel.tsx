@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import type { GameSummaryDto, LobbyPlayerDto } from '../game/types'
 import { firstFreeColor, PLAYER_COLORS, type PlayerColor } from './playerColors'
-import { ColorPicker, ErrorText, Panel, RuleBadge } from './ui'
+import { ErrorText } from '../../ui/feedback'
+import { Panel } from '../../ui/Panel'
+import { ColorPicker, RuleBadge } from './ui'
 
 export default function OpenGamesPanel({
   games,

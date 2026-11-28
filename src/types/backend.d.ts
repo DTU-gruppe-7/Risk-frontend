@@ -13,7 +13,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Creates a new account, returns an access token and sets the refresh cookie. */
+        /**
+         * Creates a new account and emails a confirmation link. The user is not logged in:
+         *     login is refused until the email is confirmed.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -29,15 +32,15 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Registration succeeded. */
-                200: {
+                /** @description The account was created and the confirmation email is on its way. */
+                202: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["AuthResponse"];
-                        "application/json": components["schemas"]["AuthResponse"];
-                        "text/json": components["schemas"]["AuthResponse"];
+                        "text/plain": components["schemas"]["RegisterResponse"];
+                        "application/json": components["schemas"]["RegisterResponse"];
+                        "text/json": components["schemas"]["RegisterResponse"];
                     };
                 };
                 /** @description Validation failed or email already taken. */
@@ -104,6 +107,215 @@ export interface paths {
                         "text/plain": components["schemas"]["ProblemDetails"];
                         "application/json": components["schemas"]["ProblemDetails"];
                         "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description The password is correct, but the email is not confirmed (`code: "EmailNotConfirmed"`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Auth/confirm-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirms the email with the values from the link, then logs the user in like a login does.
+         *     The link works once.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ConfirmEmailRequest"];
+                    "text/json": components["schemas"]["ConfirmEmailRequest"];
+                    "application/*+json": components["schemas"]["ConfirmEmailRequest"];
+                };
+            };
+            responses: {
+                /** @description Confirmed and logged in. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AuthResponse"];
+                        "application/json": components["schemas"]["AuthResponse"];
+                        "text/json": components["schemas"]["AuthResponse"];
+                    };
+                };
+                /** @description The link is invalid, expired or already used (`code: "InvalidToken"`). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Auth/resend-confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sends a new confirmation link. Always answers 202, so the response does not reveal
+         *     whether the address has an account.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EmailRequest"];
+                    "text/json": components["schemas"]["EmailRequest"];
+                    "application/*+json": components["schemas"]["EmailRequest"];
+                };
+            };
+            responses: {
+                /** @description If the address has an unconfirmed account, a new link is on its way. */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sends a link for choosing a new password. Always answers 202, so the response does not
+         *     reveal whether the address has an account.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EmailRequest"];
+                    "text/json": components["schemas"]["EmailRequest"];
+                    "application/*+json": components["schemas"]["EmailRequest"];
+                };
+            };
+            responses: {
+                /** @description If the address has an account, a reset link is on its way. */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sets a new password with the values from the reset link. Every login is ended,
+         *     including this browser's, so the user logs in again with the new password.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ResetPasswordRequest"];
+                    "text/json": components["schemas"]["ResetPasswordRequest"];
+                    "application/*+json": components["schemas"]["ResetPasswordRequest"];
+                };
+            };
+            responses: {
+                /** @description The password is changed. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The password violates the policy, or the link is invalid, expired or already used (`code: "InvalidToken"`). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
                     };
                 };
             };
@@ -2164,6 +2376,10 @@ export interface components {
             /** Format: int32 */
             troops: number;
         };
+        ConfirmEmailRequest: {
+            userId: string;
+            token: string;
+        };
         ConquestRequest: {
             /** Format: uuid */
             fromTerritoryId: string;
@@ -2195,6 +2411,9 @@ export interface components {
             /** Format: int32 */
             defenderDie: number;
             winner: components["schemas"]["BattleSide"];
+        };
+        EmailRequest: {
+            email: string;
         };
         FortifyRequest: {
             /** Format: uuid */
@@ -2379,6 +2598,14 @@ export interface components {
             userName: string;
             email: string;
             password: string;
+        };
+        RegisterResponse: {
+            email: string;
+        };
+        ResetPasswordRequest: {
+            userId: string;
+            token: string;
+            newPassword: string;
         };
         SetPhaseRequest: {
             phase: components["schemas"]["GamePhase"];
