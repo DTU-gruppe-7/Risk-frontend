@@ -6,7 +6,10 @@ import type { BonusCardDto, CardTradeMode } from '../types'
 import { useTradeCards } from '../useGameActions'
 import BonusCardFace from './BonusCardFace'
 import TradeSetsInfo from './TradeSetsInfo'
-import { Button, CountBadge, ErrorText, Hint, Panel } from './ui'
+import { Button } from '../../../ui/buttons'
+import { CountBadge } from '../../../ui/badges'
+import { Hint, InlineError } from '../../../ui/feedback'
+import { SidePanel } from '../../../ui/panels'
 
 interface CardsPanelProps {
   gameId: string
@@ -76,7 +79,7 @@ export default function CardsPanel(props: CardsPanelProps) {
   }
 
   return (
-    <Panel title="Kort" badge={<CountBadge>{cards.length}</CountBadge>}>
+    <SidePanel title="Kort" badge={<CountBadge>{cards.length}</CountBadge>}>
       {cards.length === 0 && (
         <Hint>Erobrer du et territorium i din tur, får du et kort, når din tur er slut.</Hint>
       )}
@@ -158,7 +161,7 @@ export default function CardsPanel(props: CardsPanelProps) {
           .
         </Hint>
       )}
-      <ErrorText error={trade.error} />
+      <InlineError error={trade.error} />
 
       {rules && (
         <TradeSetsInfo
@@ -167,6 +170,6 @@ export default function CardsPanel(props: CardsPanelProps) {
           upcomingTradeValues={props.upcomingTradeValues}
         />
       )}
-    </Panel>
+    </SidePanel>
   )
 }

@@ -1,19 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { cardTradeRulesQuery } from '../game/queries'
-import type {
-  CardTradeMode,
-  CardTradeRulesResponse,
-  CreateGameRequest,
-  GameVictoryMode,
-} from '../game/types'
+import type { CardTradeMode, CardTradeRulesResponse, GameVictoryMode } from '../game/types'
+import type { CreateGameRequest } from './types'
 import { PrimaryButton } from '../../ui/buttons'
 import { ErrorText } from '../../ui/feedback'
 import { FieldLabel } from '../../ui/fields'
-import { Panel } from '../../ui/Panel'
-import { ChoiceCards, ColorPicker, Segmented, Toggle } from './ui'
 import { loadLastGameSettings, saveLastGameSettings } from './lastGameSettings'
 import type { PlayerColor } from './playerColors'
+import { Panel } from '../../ui/panels'
+import { ChoiceCards, Segmented, Toggle } from '../../ui/controls'
+import { ColorPicker } from './ColorPicker'
 
 const PLAYER_COUNTS = [2, 3, 4, 5, 6].map((n) => ({ value: n, label: String(n) }))
 

@@ -90,7 +90,7 @@ describe('an expired token', () => {
     const fetchMock = stubFetch(respond(401), respond(200, { ok: true }))
     const tokens = fakeTokens('old', 'new')
 
-    const result = await createApiClient('', tokens).get('/api/users/me')
+    const result = await createApiClient('', tokens).get('/api/games')
 
     expect(result).toEqual({ ok: true })
     expect(tokens.refresh).toHaveBeenCalledTimes(1)
@@ -100,7 +100,7 @@ describe('an expired token', () => {
   it('gives a 401 error when the token cannot be renewed', async () => {
     const fetchMock = stubFetch(respond(401))
 
-    const request = createApiClient('', fakeTokens('old', null)).get('/api/users/me')
+    const request = createApiClient('', fakeTokens('old', null)).get('/api/games')
 
     await expect(request).rejects.toMatchObject({ status: 401, isUnauthorized: true })
     expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -110,7 +110,7 @@ describe('an expired token', () => {
     const fetchMock = stubFetch(respond(401), respond(401))
     const tokens = fakeTokens('old', 'new')
 
-    await expect(createApiClient('', tokens).get('/api/users/me')).rejects.toBeInstanceOf(ApiError)
+    await expect(createApiClient('', tokens).get('/api/games')).rejects.toBeInstanceOf(ApiError)
     expect(tokens.refresh).toHaveBeenCalledTimes(1)
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })

@@ -4,7 +4,10 @@ import { MAX_ATTACK_DICE } from '../rules'
 import type { GameActions } from '../useGameActions'
 import BattleResult from './BattleResult'
 import TroopRoute from './TroopRoute'
-import { ActionBox, Button, ErrorText, Hint, TroopPicker } from './ui'
+import { ActionBox } from '../../../ui/panels'
+import { Button } from '../../../ui/buttons'
+import { Hint, InlineError } from '../../../ui/feedback'
+import { TroopPicker } from '../../../ui/controls'
 
 interface AttackPanelProps {
   from: TerritoryState | null
@@ -65,7 +68,7 @@ export default function AttackPanel({
         </Hint>
       )}
       {battle.data && !isRollingDice && <BattleResult report={battle.data} />}
-      <ErrorText error={battle.error ?? endPhase.error} />
+      <InlineError error={battle.error ?? endPhase.error} />
       <Button
         size="sm"
         variant="secondary"

@@ -1,7 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import type { TerritoryNames, TerritoryState } from '../../map/types'
 import TroopRoute from './TroopRoute'
-import { ActionBox, Button, ErrorText, Hint, TroopPicker } from './ui'
+import { ActionBox } from '../../../ui/panels'
+import { Button } from '../../../ui/buttons'
+import { Hint, InlineError } from '../../../ui/feedback'
+import { TroopPicker } from '../../../ui/controls'
 
 interface MoveTroopsPanelProps {
   title: string
@@ -51,7 +54,7 @@ export default function MoveTroopsPanel(props: MoveTroopsPanelProps) {
       ) : (
         <Hint>{hint}</Hint>
       )}
-      <ErrorText error={error} />
+      <InlineError error={error} />
       {props.children}
     </ActionBox>
   )

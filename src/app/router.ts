@@ -9,10 +9,10 @@ import {
 } from '@tanstack/react-router'
 import { getSession, subscribeSession } from '../api/auth/session'
 import { queryClient } from '../api/query/queryClient'
-import LoginPage from '../auth/LoginPage'
+import LoginPage from '../feature/auth/LoginPage'
 import { gameQuery } from '../feature/game/queries'
 import { mapQuery } from '../feature/map/queries'
-import App from './App'
+import LobbyPage from '../feature/lobby/LobbyPage'
 
 interface RouterContext {
   queryClient: QueryClient
@@ -60,7 +60,7 @@ const registerRoute = createRoute({
     if (getSession()) throw redirect({ to: '/' })
   },
   loader: prefetchMap,
-  component: lazyRouteComponent(() => import('../auth/RegisterPage')),
+  component: lazyRouteComponent(() => import('../feature/auth/RegisterPage')),
 })
 
 const checkEmailRoute = createRoute({
@@ -70,7 +70,7 @@ const checkEmailRoute = createRoute({
     email: text(search.email),
   }),
   loader: prefetchMap,
-  component: lazyRouteComponent(() => import('../auth/CheckEmailPage')),
+  component: lazyRouteComponent(() => import('../feature/auth/CheckEmailPage')),
 })
 
 // The pages the links in the mails open. No redirect when logged in: the link must work anyway,
@@ -85,7 +85,7 @@ const verifyEmailRoute = createRoute({
     token: text(search.token),
   }),
   loader: prefetchMap,
-  component: lazyRouteComponent(() => import('../auth/VerifyEmailPage')),
+  component: lazyRouteComponent(() => import('../feature/auth/VerifyEmailPage')),
 })
 
 const forgotPasswordRoute = createRoute({
@@ -95,7 +95,7 @@ const forgotPasswordRoute = createRoute({
     email: text(search.email),
   }),
   loader: prefetchMap,
-  component: lazyRouteComponent(() => import('../auth/ForgotPasswordPage')),
+  component: lazyRouteComponent(() => import('../feature/auth/ForgotPasswordPage')),
 })
 
 const resetPasswordRoute = createRoute({
@@ -106,7 +106,7 @@ const resetPasswordRoute = createRoute({
     token: text(search.token),
   }),
   loader: prefetchMap,
-  component: lazyRouteComponent(() => import('../auth/ResetPasswordPage')),
+  component: lazyRouteComponent(() => import('../feature/auth/ResetPasswordPage')),
 })
 
 // Layout route without a path: every child requires a logged-in user.
@@ -124,7 +124,7 @@ const lobbyRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/',
   loader: ({ context }) => context.queryClient.ensureQueryData(mapQuery()),
-  component: App,
+  component: LobbyPage,
 })
 
 const gameRoute = createRoute({

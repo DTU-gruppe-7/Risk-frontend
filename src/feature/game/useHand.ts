@@ -53,5 +53,3 @@ export function useHand(gameId: string) {
     isAnnouncing: received.length > 0,
   }
 }
-
-export type Hand = ReturnType<typeof useHand>

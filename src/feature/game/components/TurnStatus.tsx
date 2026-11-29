@@ -4,7 +4,7 @@ import { currentPlayerOf } from '../rules'
 import type { GameDto, PlayerDto } from '../types'
 import PhaseTracker from './PhaseTracker'
 import TurnTimer from './TurnTimer'
-import { PlayerDot } from './ui'
+import { PlayerDot } from '../../../ui/badges'
 
 interface TurnStatusProps {
   game: GameDto

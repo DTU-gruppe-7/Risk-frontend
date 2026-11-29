@@ -1,4 +1,4 @@
-import { CountBadge } from './ui'
+import { CountBadge } from '../../../ui/badges'
 
 export interface SideBarTab<T extends string> {
   id: T

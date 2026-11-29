@@ -4,7 +4,7 @@ import { currentPlayerOf, turnIdOf } from '../rules'
 import { troopWord } from '../troopWord'
 import type { GameDto, PlayerDto } from '../types'
 import Announcement from './Announcement'
-import { PlayerDot } from './ui'
+import { PlayerDot } from '../../../ui/badges'
 
 interface TurnAnnouncement {
   turnId: string

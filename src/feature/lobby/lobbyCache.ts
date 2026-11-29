@@ -1,4 +1,4 @@
-import type { GameSummaryDto } from '../game/types'
+import type { GameSummaryDto } from './types'
 
 /**
  * The game list with a pushed game put in, newest first like GET /api/games.

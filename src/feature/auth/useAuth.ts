@@ -8,8 +8,8 @@ import {
   register,
   resendConfirmation,
   resetPassword,
-} from '../api/auth/auth'
-import { getSession, subscribeSession } from '../api/auth/session'
+} from '../../api/auth/auth'
+import { getSession, subscribeSession } from '../../api/auth/session'
 
 /** The current user. Re-renders when the session changes (login, logout, refresh). */
 export function useAuth() {

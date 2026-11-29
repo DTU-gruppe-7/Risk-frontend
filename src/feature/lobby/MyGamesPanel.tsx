@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { myFinishedGamesQuery } from '../game/queries'
-import type { GameSummaryDto } from '../game/types'
-import { lobbyPlayerName } from '../game/playerName'
+import { myFinishedGamesQuery } from './queries'
+import type { GameSummaryDto } from './types'
+import { lobbyPlayerName } from './playerName'
 import { ErrorText } from '../../ui/feedback'
-import { Panel } from '../../ui/Panel'
+import { Panel } from '../../ui/panels'
 
 type Tab = 'inProgress' | 'finished'
 

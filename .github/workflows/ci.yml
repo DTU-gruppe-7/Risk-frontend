@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, format, test og build
+    name: Lint, format, test and build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -26,13 +26,13 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      # --ignore-scripts: ingen husky og ingen postinstall-scripts fra tredjepartspakker
+      # --ignore-scripts: no husky and no postinstall scripts from third-party packages
       - run: npm ci --ignore-scripts
       - run: npm run format:check
       - run: npm run lint -- --max-warnings=0
       - run: npm run coverage
 
-      - name: Coverage-rapport
+      - name: Coverage report
         if: always() && hashFiles('coverage/coverage-summary.json') != ''
         run: |
           {
@@ -57,7 +57,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      security-events: write # upload af Trivy-resultater til code scanning
+      security-events: write # upload of Trivy results to code scanning
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,7 +65,7 @@ jobs:
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - name: Byg image
+      - name: Build image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -74,7 +74,7 @@ jobs:
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
 
-      - name: Start med produktions-hærdning og tjek
+      - name: Start with production hardening and check
         run: |
           test "$(docker image inspect risk-frontend:ci --format '{{.Config.User}}')" = "65532"
           docker run -d --name fe -p 8080:8080 \
@@ -84,7 +84,7 @@ jobs:
           curl -fsS -o /dev/null http://localhost:8080/
           curl -fsS -o /dev/null http://localhost:8080/en/dyb/rute     # SPA-fallback
 
-      - name: Tjek security headers og caching
+      - name: Check security headers and caching
         run: |
           headers() { curl -fsS -o /dev/null -D - "http://localhost:8080$1" | tr -d '\r'; }
           for path in / /en/dyb/rute; do
@@ -99,7 +99,7 @@ jobs:
           echo "$h" | grep -qi '^cache-control: public, max-age=31536000, immutable'
           echo "$h" | grep -qi '^content-security-policy: '
 
-      - name: Tjek PWA-filer
+      - name: Check PWA files
         run: |
           headers() { curl -fsS -o /dev/null -D - "http://localhost:8080$1" | tr -d '\r'; }
           headers /manifest.webmanifest | grep -qi '^content-type: application/manifest+json'
@@ -108,14 +108,14 @@ jobs:
           echo "$html" | grep -q '<html lang="da"'
           echo "$html" | grep -q 'rel="manifest"'
 
-      - name: Container-log ved fejl
+      - name: Container log on failure
         if: failure()
         run: docker logs fe || true
 
-      # Rapporterer, men blokerer ikke: CVE'er i base-imaget opstår uafhængigt af PR'et og
-      # skal ikke stoppe urelateret arbejde. Fundene vises på PR'et via code scanning.
-      # Den blokerende scanning sker i CD, før et image pushes, og i trivy.yml hver nat.
-      - name: Trivy-scan
+      # Reports, but does not block: CVEs in the base image appear independently of the PR and
+      # should not stop unrelated work. The findings show on the PR via code scanning.
+      # The blocking scan happens in CD, before an image is pushed, and in trivy.yml every night.
+      - name: Trivy scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: risk-frontend:ci
@@ -126,7 +126,7 @@ jobs:
           limit-severities-for-sarif: true
           exit-code: '0'
 
-      - name: Upload Trivy-resultater
+      - name: Upload Trivy results
         if: always() && hashFiles('trivy.sarif') != ''
         uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4
         with:

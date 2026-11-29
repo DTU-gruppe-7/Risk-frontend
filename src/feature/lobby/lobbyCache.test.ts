@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GameSummaryDto } from '../game/types'
+import type { GameSummaryDto } from './types'
 import { removeGame, upsertGame } from './lobbyCache'
 
 const game = (id: string, version: number, createdAt: string, playerCount = 1) =>

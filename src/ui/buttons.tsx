@@ -31,3 +31,35 @@ export function SecondaryButton({
     </button>
   )
 }
+
+const BUTTON_STYLES = {
+  primary:
+    'bg-linear-to-b from-amber-300 to-amber-600 font-semibold text-stone-950 shadow-md shadow-amber-900/40 hover:brightness-110',
+  secondary: 'border border-white/10 bg-white/5 text-stone-200 hover:bg-white/10',
+}
+
+const BUTTON_SIZES = {
+  md: 'px-4 py-2',
+  sm: 'px-3 py-1.5 text-sm',
+}
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: keyof typeof BUTTON_STYLES
+  size?: keyof typeof BUTTON_SIZES
+}
+
+/** A compact button for the game's side bar. */
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  type = 'button',
+  ...props
+}: ButtonProps) {
+  return (
+    <button
+      type={type}
+      className={`rounded-xl transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100 ${BUTTON_SIZES[size]} ${BUTTON_STYLES[variant]}`}
+      {...props}
+    />
+  )
+}

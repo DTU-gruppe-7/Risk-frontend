@@ -4,7 +4,8 @@ import { playerName } from '../playerName'
 import { playerStatsOf, type PlayerStats } from '../playerStats'
 import type { GameDto, PlayerDto } from '../types'
 import { FlagIcon, SoldierIcon } from './icons'
-import { CountBadge, Panel, PlayerDot } from './ui'
+import { CountBadge, PlayerDot } from '../../../ui/badges'
+import { SidePanel } from '../../../ui/panels'
 
 interface PlayerListProps {
   game: GameDto
@@ -50,7 +51,7 @@ export default function PlayerList({ game, me, territories, infos }: PlayerListP
   const playersInTurnOrder = [...game.players].sort((a, b) => a.turnOrder - b.turnOrder)
 
   return (
-    <Panel title="Spillere" badge={<CountBadge>{game.players.length}</CountBadge>}>
+    <SidePanel title="Spillere" badge={<CountBadge>{game.players.length}</CountBadge>}>
       <ul className="flex flex-col gap-1.5 text-sm">
         {playersInTurnOrder.map((player) => {
           const isCurrent = player.id === game.currentPlayerId
@@ -86,6 +87,6 @@ export default function PlayerList({ game, me, territories, infos }: PlayerListP
           )
         })}
       </ul>
-    </Panel>
+    </SidePanel>
   )
 }
