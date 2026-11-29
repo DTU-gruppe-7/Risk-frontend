@@ -106,16 +106,21 @@
       transform: translate(var(--shard-x), var(--shard-y)) rotate(var(--shard-r)) scale(0.7);
     }
   }
+}
 
-  @keyframes announcement-fade {
-    0%,
-    100% {
-      opacity: 0;
-    }
-    10%,
-    85% {
-      opacity: 1;
-    }
+/*
+ * Outside @theme on purpose: Tailwind only outputs the keyframes in @theme that an --animate-*
+ * variable uses, and this one is only used by the media query below. Inside @theme it was dropped,
+ * so the announcements never ended for those who ask for less movement.
+ */
+@keyframes announcement-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
   }
 }
 

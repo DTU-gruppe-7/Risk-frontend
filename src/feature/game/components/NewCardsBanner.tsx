@@ -1,5 +1,6 @@
 import type { TerritoryNames } from '../../map/types'
 import type { CardsReceivedDto } from '../types'
+import { cardsKeyOf } from '../useHand'
 import Announcement from './Announcement'
 import BonusCardFace from './BonusCardFace'
 
@@ -25,7 +26,7 @@ export default function NewCardsBanner({ received, names, scale, onDone }: NewCa
 
   return (
     // Keyed by the cards, so the animation starts over for the next cards.
-    <Announcement key={received.cards.map((card) => card.id).join()} scale={scale} onDone={onDone}>
+    <Announcement key={cardsKeyOf(received)} scale={scale} onDone={onDone}>
       <p className="text-lg font-semibold">{headingOf(received)}</p>
       <ul className="flex gap-3">
         {received.cards.map((card) => (
