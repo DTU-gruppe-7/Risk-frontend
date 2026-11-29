@@ -2317,11 +2317,6 @@ export interface components {
             attackingTroopsCount: number;
             /**
              * Format: int32
-             * @description Ignored: the server always rolls as many dice as the defender may. Will be removed.
-             */
-            defendingTroopsCount?: null | number;
-            /**
-             * Format: int32
              * @description Troops to move in if the territory is conquered; null leaves the conquest pending.
              */
             movingTroopsCount?: null | number;

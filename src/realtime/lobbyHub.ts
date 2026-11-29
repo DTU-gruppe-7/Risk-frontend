@@ -1,6 +1,6 @@
 import { API_BASE_URL, HUB_URLS } from '../api/config'
 import { getValidAccessToken } from '../api/auth/session'
-import type { GameSummaryDto } from '../feature/game/types'
+import type { GameSummaryDto } from '../feature/lobby/types'
 import { createSignalRHub } from './signalrHub'
 
 // Events the server pushes to everyone in the lobby. Names must match the backend's ILobbyClient.

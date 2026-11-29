@@ -7,7 +7,7 @@ import { registerSW } from 'virtual:pwa-register'
 import './app/index.css'
 import { router } from './app/router.ts'
 import { queryClient } from './api/query/queryClient.ts'
-import { AuthProvider } from './auth/AuthProvider.tsx'
+import { AuthProvider } from './feature/auth/AuthProvider.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

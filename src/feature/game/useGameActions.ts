@@ -9,7 +9,7 @@ import {
   fortify,
   startGame,
   tradeCards,
-} from './mutations'
+} from './api'
 import type { BattleRoundDto, GamePhase } from './types'
 import type { TerritoryState } from '../map/types'
 

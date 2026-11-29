@@ -6,7 +6,6 @@ import type {
   BonusCardDto,
   CardTradeRulesResponse,
   GameDto,
-  GameSummaryDto,
   MissionCardDto,
   TerritoryDto,
   TradeCardsRequest,
@@ -15,23 +14,6 @@ import type {
 
 export const gameQuery = (gameId: string) =>
   apiQuery<GameDto>(queryKeys.games.detail(gameId), `/api/games/${gameId}`)
-
-/** Open and running games, newest first. Finished games are left out, see myFinishedGamesQuery. */
-export const gamesQuery = () =>
-  apiQuery<GameSummaryDto[]>(queryKeys.games.list(), '/api/games', {
-    query: { state: ['Lobby', 'InProgress'] },
-  })
-
-/**
- * The finished games the current user played in or hosted, the most recently ended first.
- * Always stale, so it is fetched again every time the list is shown, and never polled.
- */
-export const myFinishedGamesQuery = () => ({
-  ...apiQuery<GameSummaryDto[]>(queryKeys.games.finished(), '/api/users/me/games', {
-    query: { state: 'Finished' },
-  }),
-  staleTime: 0,
-})
 
 export const territoriesQuery = (gameId: string) =>
   apiQuery<TerritoryDto[]>(queryKeys.games.territories(gameId), `/api/games/${gameId}/territories`)

@@ -2,7 +2,10 @@ import { useState } from 'react'
 import type { TerritoryNames, TerritoryState } from '../../map/types'
 import { troopWord } from '../troopWord'
 import type { GameActions } from '../useGameActions'
-import { ActionBox, Button, ErrorText, Hint, SectionHeading, TroopPicker } from './ui'
+import { ActionBox, SectionHeading } from '../../../ui/panels'
+import { Button } from '../../../ui/buttons'
+import { Hint, InlineError } from '../../../ui/feedback'
+import { TroopPicker } from '../../../ui/controls'
 
 interface DeployPanelProps {
   /** Troops the player still has to place. */
@@ -60,7 +63,7 @@ export default function DeployPanel(props: DeployPanelProps) {
       ) : (
         <Hint>Klik på et af dine territorier for at placere tropper.</Hint>
       )}
-      <ErrorText error={deploy.error ?? endPhase.error} />
+      <InlineError error={deploy.error ?? endPhase.error} />
     </ActionBox>
   )
 }

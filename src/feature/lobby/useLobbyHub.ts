@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useAuth } from '../../auth/useAuth'
+import { useAuth } from '../auth/useAuth'
 import { lobbyHub } from '../../realtime/lobbyHub'
 import { useHubGroup } from '../../realtime/useHubGroup'
-import { gamesQuery, myFinishedGamesQuery } from '../game/queries'
+import { gamesQuery, myFinishedGamesQuery } from './queries'
 import { removeGame, upsertGame } from './lobbyCache'
 
 /**

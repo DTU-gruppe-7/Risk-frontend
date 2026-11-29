@@ -6,7 +6,7 @@ import AttackPanel from './AttackPanel'
 import BattleResult from './BattleResult'
 import DeployPanel from './DeployPanel'
 import MoveTroopsPanel from './MoveTroopsPanel'
-import { Button } from './ui'
+import { Button } from '../../../ui/buttons'
 
 interface ActionPanelProps {
   gameId: string

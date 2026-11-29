@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError, type ProblemDetails } from '../api/errors'
+import { ApiError, type ProblemDetails } from '../../api/errors'
 import { describeAuthError } from './authErrors'
 
 const apiError = (status: number, problem: ProblemDetails | null) =>

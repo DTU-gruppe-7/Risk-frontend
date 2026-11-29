@@ -1,4 +1,4 @@
-// Genererer src/auth/commonPasswords.ts fra backendens liste over almindelige passwords, så
+// Genererer src/feature/auth/commonPasswords.ts fra backendens liste over almindelige passwords, så
 // registreringssiden kan vise live, at et password vil blive afvist. Kør: npm run gen:passwords
 //
 // Kun passwords på mindst 15 tegn kommer med: de korte afvises alligevel af længdekravet, og
@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const SOURCE = '../backend/Risk.Infrastructure/Identity/common-passwords.txt'
-const TARGET = 'src/auth/commonPasswords.ts'
+const TARGET = 'src/feature/auth/commonPasswords.ts'
 const MIN_LENGTH = 15 // samme som RequiredLength i backendens DependencyInjection.cs
 
 const entries = [

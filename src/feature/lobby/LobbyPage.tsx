@@ -1,20 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { queryKeys } from '../api/query/queryKeys'
+import { queryKeys } from '../../api/query/queryKeys'
 import { describeAuthError } from '../auth/authErrors'
 import { useAuth, useForgotPassword, useLogout } from '../auth/useAuth'
-import { createGame, joinGame, leaveGame, startGame } from '../feature/game/mutations'
-import { gamesQuery, territoriesQuery } from '../feature/game/queries'
-import CreateGamePanel from '../feature/lobby/CreateGamePanel'
-import MapBackdrop from '../feature/map/MapBackdrop'
-import MyGamesPanel from '../feature/lobby/MyGamesPanel'
-import OpenGamesPanel from '../feature/lobby/OpenGamesPanel'
-import { useLobbyHub } from '../feature/lobby/useLobbyHub'
+import { startGame } from '../game/api'
+import { territoriesQuery } from '../game/queries'
+import { createGame, joinGame, leaveGame } from './api'
+import { gamesQuery } from './queries'
+import CreateGamePanel from './CreateGamePanel'
+import MapBackdrop from '../map/MapBackdrop'
+import MyGamesPanel from './MyGamesPanel'
+import OpenGamesPanel from './OpenGamesPanel'
+import { useLobbyHub } from './useLobbyHub'
 
 const LOBBY_POLL_INTERVAL_MS = 5000
 
 /** The lobby: the board blurred in the background, with panels to create, join and start games. */
-function App() {
+function LobbyPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { user } = useAuth()
@@ -146,4 +148,4 @@ function App() {
   )
 }
 
-export default App
+export default LobbyPage

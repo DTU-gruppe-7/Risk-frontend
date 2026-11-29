@@ -26,10 +26,26 @@ export function Alert({
   )
 }
 
+/** Shows why a form was rejected, below the form. */
 export function ErrorText({ error }: { error: Error }) {
   return (
     <Alert tone="error" className="mt-3">
       {error.message}
     </Alert>
   )
+}
+
+/** Shows why the backend rejected an action, compactly. Renders nothing without an error. */
+export function InlineError({ error }: { error: Error | null }) {
+  return (
+    error && (
+      <p role="alert" className="rounded-lg bg-red-950/60 px-2.5 py-1.5 text-sm text-red-200">
+        {error.message}
+      </p>
+    )
+  )
+}
+
+export function Hint({ children }: { children: ReactNode }) {
+  return <p className="text-sm leading-snug text-stone-300">{children}</p>
 }

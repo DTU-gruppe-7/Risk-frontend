@@ -8,7 +8,6 @@ import type { Schemas } from '../../api/schema'
 
 // --- Enums (strenge med C#-navnene, fordi backenden bruger JsonStringEnumConverter) ---
 
-export type GameStatus = Schemas['GameState']
 export type GamePhase = Schemas['GamePhase']
 /** 'Fixed': et sæts værdi afhænger af kortene. 'Progressive': hvert byttet sæt giver mere end det forrige. */
 export type CardTradeMode = Schemas['CardTradeMode']
@@ -21,21 +20,10 @@ export type BonusCardType = Schemas['BonusCardType']
 /** `mustTradeCards` er kun true for den aktuelle spiller, når backenden ikke lader dem fortsætte uden at bytte. */
 export type PlayerDto = Schemas['PlayerSummaryResponse']
 export type TerritoryDto = Schemas['TerritoryResponse']
-export type GameSettingsDto = Schemas['GameSettingResponse']
 /** `round` tælles fra 1. `upcomingTradeValues` er tom ved fast bonus. */
 export type GameDto = Schemas['GameDetailResponse']
 /** En erobring, der venter på, at angriberen flytter tropper ind. Territorie-id'er er state-id'er (TerritoryDto.id). */
 export type PendingConquestDto = Schemas['PendingConquestResponse']
-
-// --- Lobbyen ---
-
-/** En spiller, som spillisten sender den: `id` er spillerens id (ikke brugerens) og bruges til at forlade spillet. */
-export type LobbyPlayerDto = Schemas['LobbyPlayerResponse']
-/** `turnTimeLimit` er sekunder pr. tur, 0 = ingen grænse. `players` er sorteret efter turrækkefølge. */
-export type GameSummaryDto = Schemas['GameSummaryResponse']
-/** Med `color` joiner værten i samme request. */
-export type CreateGameRequest = Schemas['CreateGameRequest']
-export type JoinGameRequest = Schemas['JoinGameRequest']
 
 // --- Handlinger (territorie-id'er er state-id'er, TerritoryDto.id, ikke kortets slugs) ---
 
@@ -44,9 +32,9 @@ export type DeployTroopsRequest = Schemas['DeployTroopsRequest']
 export type SetPhaseRequest = Schemas['SetPhaseRequest']
 /**
  * `attackingTroopsCount` er angriberens terninger: 1-3 og færre end tropperne i territoriet.
- * `defendingTroopsCount` er udeladt: backenden ignorerer det og bestemmer selv forsvarerens terninger.
+ * Backenden bestemmer selv forsvarerens terninger.
  */
-export type AttackRequest = Omit<Schemas['AttackRequest'], 'defendingTroopsCount'>
+export type AttackRequest = Schemas['AttackRequest']
 export type BlitzRequest = Schemas['BlitzRequest']
 /** Flytter tropper ind i et netop erobret territorie, hvilket afslutter erobringen. */
 export type ConquestRequest = Schemas['ConquestRequest']

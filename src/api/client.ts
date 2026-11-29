@@ -110,8 +110,6 @@ export function createApiClient(baseUrl: string, tokens: TokenProvider) {
   }
 }
 
-export type ApiClient = ReturnType<typeof createApiClient>
-
 /** The app's client, wired to the in-memory session. */
 export const api = createApiClient(API_BASE_URL, {
   getAccessToken: getValidAccessToken,

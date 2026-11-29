@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { restoreSession } from '../api/auth/auth'
-import { getSession, subscribeSession } from '../api/auth/session'
+import { restoreSession } from '../../api/auth/auth'
+import { getSession, subscribeSession } from '../../api/auth/session'
 
 interface AuthProviderProps {
   children: ReactNode

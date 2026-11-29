@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, type ErrorComponentProps } from '@tanstack/react-router'
-import { useAuth } from '../../auth/useAuth'
+import { useAuth } from '../auth/useAuth'
 import { isApiError } from '../../api/errors'
 import Board from '../map/Board'
 import MapBackdrop from '../map/MapBackdrop'
