@@ -6,9 +6,10 @@ import { useAuth, useForgotPassword, useLogout } from '../auth/useAuth'
 import { createGame, joinGame, leaveGame, startGame } from '../feature/game/mutations'
 import { gamesQuery, territoriesQuery } from '../feature/game/queries'
 import CreateGamePanel from '../feature/lobby/CreateGamePanel'
-import InProgressGamesPanel from '../feature/lobby/InProgressGamesPanel'
 import MapBackdrop from '../feature/map/MapBackdrop'
+import MyGamesPanel from '../feature/lobby/MyGamesPanel'
 import OpenGamesPanel from '../feature/lobby/OpenGamesPanel'
+import { useLobbyHub } from '../feature/lobby/useLobbyHub'
 
 const LOBBY_POLL_INTERVAL_MS = 5000
 
@@ -20,9 +21,11 @@ function App() {
   const logoutMutation = useLogout()
   // The password is changed through the same mail link as "Glemt password", so the mail proves it is them.
   const changePasswordMutation = useForgotPassword()
-  // Poll so games others create, join or start show up without pressing "Opdater".
-  // TanStack Query pauses the polling while the tab is in the background.
-  const games = useQuery({ ...gamesQuery(), refetchInterval: LOBBY_POLL_INTERVAL_MS })
+  // Games others create, join or start are pushed by the lobby hub. Without a live connection
+  // we poll instead. TanStack Query pauses the polling while the tab is in the background.
+  const lobbyStatus = useLobbyHub()
+  const refetchInterval = lobbyStatus === 'connected' ? false : LOBBY_POLL_INTERVAL_MS
+  const games = useQuery({ ...gamesQuery(), refetchInterval })
 
   const openGames = games.data?.filter((game) => game.state === 'Lobby') ?? []
   // Only started games the user plays in, so "Fortsæt" always leads somewhere they belong.
@@ -123,11 +126,9 @@ function App() {
             <OpenGamesPanel
               games={openGames}
               isLoading={games.isLoading}
-              isRefreshing={games.isFetching && !games.isLoading}
               loadError={games.error}
               actionError={joinMutation.error ?? leaveMutation.error ?? startMutation.error}
               currentUserId={user?.id}
-              onRefresh={() => void games.refetch()}
               onJoin={(game, color) => joinMutation.mutate({ gameId: game.id, color })}
               onLeave={(game, playerId) => leaveMutation.mutate({ gameId: game.id, playerId })}
               onStart={(game) => startMutation.mutate(game.id)}
@@ -135,7 +136,9 @@ function App() {
               isLeaving={leaveMutation.isPending}
               isStarting={startMutation.isPending}
             />
-            {!games.isLoading && !games.error && <InProgressGamesPanel games={myInProgressGames} />}
+            {!games.isLoading && !games.error && (
+              <MyGamesPanel inProgressGames={myInProgressGames} currentUserId={user?.id} />
+            )}
           </div>
         </div>
       </main>

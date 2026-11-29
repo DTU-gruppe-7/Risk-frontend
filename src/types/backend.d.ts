@@ -854,12 +854,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lists games, optionally filtered by state. */
+        /** Lists games, newest first, optionally filtered by state. */
         get: {
             parameters: {
                 query?: {
-                    /** @description Optional filter: Lobby | InProgress | Finished */
-                    state?: components["schemas"]["GameState"];
+                    /** @description Optional filter: Lobby | InProgress | Finished. Repeat it for several states. */
+                    state?: components["schemas"]["GameState"][];
                 };
                 header?: never;
                 path?: never;
@@ -2254,6 +2254,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/me/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the games the authenticated user plays in or hosts. The most recently ended first, then the newest. */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Optional filter: Lobby | InProgress | Finished. Repeat it for several states. */
+                    state?: components["schemas"]["GameState"][];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description List of games returned. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GameSummaryResponse"][];
+                        "application/json": components["schemas"]["GameSummaryResponse"][];
+                        "text/json": components["schemas"]["GameSummaryResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2476,9 +2517,13 @@ export interface components {
         GameSummaryResponse: {
             /** Format: uuid */
             id: string;
+            /** Format: int64 */
+            version: number;
             /** Format: uuid */
             hostId: string;
             state: components["schemas"]["GameState"];
+            /** Format: uuid */
+            winnerId: null | string;
             /** Format: int32 */
             playerCount: number;
             /** Format: int32 */
@@ -2491,6 +2536,8 @@ export interface components {
             turnTimeLimit: number;
             /** Format: date-time */
             createdAt: string;
+            /** Format: date-time */
+            endedAt: null | string;
             players: components["schemas"]["LobbyPlayerResponse"][];
         };
         /** @enum {unknown} */
@@ -2503,6 +2550,7 @@ export interface components {
             id: string;
             /** Format: uuid */
             userId: string;
+            userName: string;
             color: string;
         };
         LoginRequest: {
