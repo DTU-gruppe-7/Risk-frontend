@@ -19,6 +19,11 @@ export function startGame(gameId: string) {
   return api.put<GameDto>(`/api/games/${gameId}/start`)
 }
 
+/** The player has seen the result of the won game. It is finished once every player still in it has. */
+export function acknowledgeResult(gameId: string) {
+  return api.post<void>(`/api/games/${gameId}/result-seen`)
+}
+
 export function deployTroops(gameId: string, territoryId: string, request: DeployTroopsRequest) {
   return api.put<TerritoryDto, DeployTroopsRequest>(
     `/api/games/${gameId}/territories/${territoryId}/deploy`,

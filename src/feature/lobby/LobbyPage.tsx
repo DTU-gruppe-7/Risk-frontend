@@ -30,11 +30,13 @@ function LobbyPage() {
   const games = useQuery({ ...gamesQuery(), refetchInterval })
 
   const openGames = games.data?.filter((game) => game.state === 'Lobby') ?? []
-  // Only started games the user plays in, so "Fortsæt" always leads somewhere they belong.
+  // Only started games the user plays in, so "Fortsæt" always leads somewhere they belong. A won
+  // game stays here until every player has seen the result.
   const myInProgressGames =
     games.data?.filter(
       (game) =>
-        game.state === 'InProgress' && game.players.some((player) => player.userId === user?.id),
+        (game.state === 'InProgress' || game.state === 'Concluding') &&
+        game.players.some((player) => player.userId === user?.id),
     ) ?? []
 
   const joinMutation = useMutation({

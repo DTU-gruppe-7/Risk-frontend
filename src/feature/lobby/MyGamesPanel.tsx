@@ -89,7 +89,7 @@ function InProgressGames({
               params={{ gameId: game.id }}
               className="rounded-lg bg-amber-500 px-4 py-1.5 text-sm font-semibold text-stone-950 transition hover:bg-amber-400"
             >
-              Fortsæt
+              {game.state === 'Concluding' ? 'Se resultat' : 'Fortsæt'}
             </Link>
           }
         />
