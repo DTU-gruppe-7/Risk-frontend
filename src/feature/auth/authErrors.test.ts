@@ -25,9 +25,9 @@ describe('describeAuthError', () => {
     })
   })
 
-  it('shows unknown validation errors as they are', () => {
+  it('shows unknown validation errors with a Danish text, never the English one', () => {
     const view = describeAuthError(apiError(400, { errors: { Something: ['Went wrong.'] } }))
-    expect(view).toMatchObject({ message: 'Went wrong.', fields: {} })
+    expect(view).toMatchObject({ message: 'Nogle af oplysningerne er ugyldige.', fields: {} })
   })
 
   it('recognises an unconfirmed email by its code', () => {

@@ -1,11 +1,11 @@
-// Lobbyens typer. Som i feature/game/types.ts kommer de fra backendens openapi.json
+// The lobby's types. As in feature/game/types.ts they come from the backend's openapi.json
 // (src/types/backend.d.ts, `npm run gen:api`).
 import type { Schemas } from '../../api/schema'
 
-/** En spiller, som spillisten sender den: `id` er spillerens id (ikke brugerens) og bruges til at forlade spillet. */
+/** A player as the game list sends it: `id` is the player's id (not the user's) and is used to leave the game. */
 export type LobbyPlayerDto = Schemas['LobbyPlayerResponse']
-/** `turnTimeLimit` er sekunder pr. tur, 0 = ingen grænse. `players` er sorteret efter turrækkefølge. */
+/** `turnTimeLimit` is seconds per turn, 0 = no limit. `players` is sorted by turn order. */
 export type GameSummaryDto = Schemas['GameSummaryResponse']
-/** Med `color` joiner værten i samme request. */
+/** With `color` the host joins in the same request. */
 export type CreateGameRequest = Schemas['CreateGameRequest']
 export type JoinGameRequest = Schemas['JoinGameRequest']

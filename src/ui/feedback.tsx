@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { describeError } from '../api/errorMessages'
 
 const TONES = {
   error: 'border-red-400/20 bg-red-950/60 text-red-200',
@@ -26,21 +27,21 @@ export function Alert({
   )
 }
 
-/** Shows why a form was rejected, below the form. */
+/** Shows why a form was rejected, below the form, in Danish. */
 export function ErrorText({ error }: { error: Error }) {
   return (
     <Alert tone="error" className="mt-3">
-      {error.message}
+      {describeError(error)}
     </Alert>
   )
 }
 
-/** Shows why the backend rejected an action, compactly. Renders nothing without an error. */
+/** Shows why the backend rejected an action, compactly and in Danish. Renders nothing without an error. */
 export function InlineError({ error }: { error: Error | null }) {
   return (
     error && (
       <p role="alert" className="rounded-lg bg-red-950/60 px-2.5 py-1.5 text-sm text-red-200">
-        {error.message}
+        {describeError(error)}
       </p>
     )
   )

@@ -16,9 +16,9 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       VitePWA({
-        // En ny version tager over med det samme, og main.tsx genindlæser siden.
+        // A new version takes over at once, and main.tsx reloads the page.
         registerType: 'autoUpdate',
-        // Registreringen sker i main.tsx, ikke med et indsat script.
+        // Registration happens in main.tsx, not with an injected script.
         injectRegister: false,
         manifest: {
           id: '/',
@@ -44,18 +44,18 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          // Ny service worker tager over med det samme i stedet for at vente på, at alle faner lukkes.
-          // Sættes ikke af sig selv, fordi injectRegister er false. main.tsx genindlæser så siden.
+          // A new service worker takes over at once instead of waiting for every tab to close.
+          // Not set by itself, because injectRegister is false. main.tsx then reloads the page.
           skipWaiting: true,
           clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
           cleanupOutdatedCaches: true,
-          // Navigation i SPA'en (fx /game/123) får index.html fra cachen, også offline.
+          // Navigation in the SPA (e.g. /game/123) gets index.html from the cache, also offline.
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//, /^\/hubs\//, /^\/healthz$/],
           runtimeCaching: [
             {
-              // API og SignalR går altid til serveren. Spillets tilstand må aldrig komme fra en cache.
+              // The API and SignalR always go to the server. The game's state must never come from a cache.
               urlPattern: ({ url }) =>
                 url.pathname.startsWith('/api/') || url.pathname.startsWith('/hubs/'),
               handler: 'NetworkOnly',
@@ -74,11 +74,11 @@ export default defineConfig(({ mode }) => {
     test: {
       coverage: {
         provider: 'v8',
-        // Tag alle kildefiler med, også dem uden tests, så totalen er ærlig.
+        // Include every source file, also those without tests, so the total is honest.
         include: ['src/**/*.{ts,tsx}'],
         exclude: ['src/**/*.test.ts', 'src/types/**', 'src/**/*.d.ts'],
         reporter: ['text', 'json-summary', 'html'],
-        // Lidt under de nuværende tal, så coverage ikke falder for den testede logik.
+        // A little below the current numbers, so coverage does not drop for the tested logic.
         thresholds: {
           'src/feature/game/rules.ts': { statements: 70, branches: 70, functions: 75, lines: 75 },
           'src/api/auth/session.ts': { statements: 90, branches: 80, functions: 100, lines: 95 },

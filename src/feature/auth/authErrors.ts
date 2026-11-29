@@ -1,3 +1,4 @@
+import { describeError } from '../../api/errorMessages'
 import { isApiError } from '../../api/errors'
 
 export type AuthField = 'userName' | 'email' | 'password'
@@ -32,17 +33,7 @@ const CODE_MESSAGES: Record<string, string> = {
 
 /** Turns an error from the auth endpoints into Danish text placed where it belongs in the form. */
 export function describeAuthError(error: unknown): AuthErrorView {
-  if (!isApiError(error)) {
-    // fetch throws a TypeError when the server cannot be reached.
-    return {
-      message:
-        error instanceof TypeError
-          ? 'Kunne ikke få forbindelse til serveren. Prøv igen om lidt.'
-          : 'Noget gik galt. Prøv igen.',
-      fields: {},
-      code: null,
-    }
-  }
+  if (!isApiError(error)) return { message: describeError(error), fields: {}, code: null }
 
   const code = typeof error.problem?.code === 'string' ? error.problem.code : null
   if (code && CODE_MESSAGES[code]) return { message: CODE_MESSAGES[code], fields: {}, code }
@@ -55,14 +46,15 @@ export function describeAuthError(error: unknown): AuthErrorView {
   const errors = error.problem?.errors
   if (errors) {
     const fields: AuthErrorView['fields'] = {}
-    const unknown: string[] = []
-    for (const [key, messages] of Object.entries(errors)) {
+    let unknown = false
+    for (const key of Object.keys(errors)) {
       const known = FIELD_ERRORS[key]
       if (known) fields[known.field] ??= known.message
-      else unknown.push(...messages)
+      else unknown = true
     }
-    return { message: unknown.length ? unknown.join(' ') : null, fields, code: null }
+    // The backend's own text is English, so an unknown error gets the general Danish text.
+    return { message: unknown ? describeError(error) : null, fields, code: null }
   }
 
-  return { message: error.message || 'Noget gik galt. Prøv igen.', fields: {}, code }
+  return { message: describeError(error), fields: {}, code }
 }

@@ -1,21 +1,21 @@
 # ============================================================================
 #  Risk frontend - .gitattributes
 #
-#  Normaliserer linjeskift, så Windows- og Mac-maskiner ikke skiftes til at
-#  ændre hver eneste linje i hver eneste fil.
+#  Normalises line endings, so Windows and Mac machines do not take turns
+#  changing every single line in every single file.
 # ============================================================================
 
-# Git gemmer altid LF. Arbejdsmappen får LF på alle platforme.
+# Git always stores LF. The working tree gets LF on every platform.
 * text=auto eol=lf
 
-# Filer der kræver CRLF for at virke på Windows
+# Files that need CRLF to work on Windows
 *.bat text eol=crlf
 *.cmd text eol=crlf
 
-# Shell-scripts skal altid have LF, også når de checkes ud på Windows
+# Shell scripts must always have LF, also when checked out on Windows
 *.sh  text eol=lf
 
-# Binære filer må ikke røres
+# Binary files must not be touched
 *.png   binary
 *.jpg   binary
 *.jpeg  binary
@@ -28,6 +28,6 @@
 *.otf   binary
 *.pdf   binary
 
-# Genereret output: fold det sammen i diffs, men versionér det
+# Generated output: collapse it in diffs, but version it
 package-lock.json     -diff linguist-generated
 src/types/backend.d.ts linguist-generated

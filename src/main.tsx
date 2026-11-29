@@ -21,7 +21,7 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// Service workeren cacher app-skallen, så siden starter hurtigt og kan åbnes offline.
-// Når et nyt deploy er ude, tager den nye version over, og siden genindlæses af sig selv.
-// Spillets tilstand ligger på serveren, så en genindlæsning mister ikke noget.
+// The service worker caches the app shell, so the page starts quickly and can be opened offline.
+// When a new deploy is out, the new version takes over, and the page reloads by itself.
+// The game's state lives on the server, so a reload loses nothing.
 registerSW({ immediate: true })
