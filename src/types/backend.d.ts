@@ -858,7 +858,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    /** @description Optional filter: Lobby | InProgress | Finished. Repeat it for several states. */
+                    /** @description Optional filter: Lobby | InProgress | Concluding | Finished. Repeat it for several states. */
                     state?: components["schemas"]["GameState"][];
                 };
                 header?: never;
@@ -1045,6 +1045,78 @@ export interface paths {
             };
         };
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games/{id}/result-seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The caller has seen the result of the won game. The game is finished once every player still
+         *     in it has seen the result, or 24 hours after it was won. Calling it again changes nothing.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Noted. Nothing changes for a host who only watches. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Caller is not part of the game. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Game not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description The game has not been won. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1330,7 +1402,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Returnerer servertid og status. */
+        /** Returns the server time and status. */
         get: {
             parameters: {
                 query?: never;
@@ -1708,7 +1780,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    /** @description Optional filter: Lobby | InProgress | Finished. Repeat it for several states. */
+                    /** @description Optional filter: Lobby | InProgress | Concluding | Finished. Repeat it for several states. */
                     state?: components["schemas"]["GameState"][];
                 };
                 header?: never;
@@ -1951,7 +2023,7 @@ export interface components {
             cardTradeMode: components["schemas"]["CardTradeMode"];
         };
         /** @enum {unknown} */
-        GameState: "Lobby" | "InProgress" | "Finished";
+        GameState: "Lobby" | "InProgress" | "Concluding" | "Finished";
         GameSummaryResponse: {
             /** Format: uuid */
             id: string;
@@ -2071,6 +2143,7 @@ export interface components {
             reinforcementTroops: number;
             isEliminated: boolean;
             mustTradeCards: boolean;
+            hasSeenResult: boolean;
         };
         ProblemDetails: {
             type?: null | string;

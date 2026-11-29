@@ -14,6 +14,11 @@ export default function GameOver({ game, me }: { game: GameDto; me: PlayerDto | 
           {winner.id === me?.id ? 'Du har vundet!' : `${playerName(winner)} har vundet.`}
         </p>
       )}
+      {game.state === 'Concluding' && (
+        <p className="text-sm text-stone-400">
+          Spillet afsluttes, når alle spillere har set resultatet.
+        </p>
+      )}
       <BackToLobbyLink />
     </SidePanel>
   )
