@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useAuth } from '../../auth/useAuth'
+import { useAuth } from '../auth/useAuth'
 import { gameQuery, territoriesQuery } from './queries'
 import { playerName } from './playerName'
 import { useGameHub } from './useGameHub'

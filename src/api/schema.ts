@@ -1,6 +1,6 @@
-// Alle DTO'er fra backendens openapi.json. src/types/backend.d.ts genereres med `npm run gen:api`
-// og må ikke rettes i hånden: kør kommandoen igen, når backendens kontrakt ændrer sig.
-// Brug: `type Game = Schemas['GameDetailResponse']`.
+// Every DTO from the backend's openapi.json. src/types/backend.d.ts is generated with `npm run gen:api`
+// and must not be edited by hand: run the command again when the backend's contract changes.
+// Usage: `type Game = Schemas['GameDetailResponse']`.
 import type { components } from '../types/backend'
 
 export type Schemas = components['schemas']

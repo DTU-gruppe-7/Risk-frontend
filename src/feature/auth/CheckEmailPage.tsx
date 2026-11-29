@@ -1,6 +1,6 @@
 import { Link, useSearch } from '@tanstack/react-router'
-import { SecondaryButton } from '../ui/buttons'
-import { Alert } from '../ui/feedback'
+import { SecondaryButton } from '../../ui/buttons'
+import { Alert } from '../../ui/feedback'
 import { AuthLayout, linkClass } from './AuthLayout'
 import { describeAuthError } from './authErrors'
 import { useCooldown } from './useCooldown'

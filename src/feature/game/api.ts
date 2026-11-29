@@ -1,38 +1,27 @@
-import { api } from '../../api/client'
+import { api, type RequestOptions } from '../../api/client'
 import type {
   AttackRequest,
   AttackResultDto,
   BlitzRequest,
   BlitzResultDto,
   ConquestRequest,
-  CreateGameRequest,
   DeployTroopsRequest,
   FortifyRequest,
   GameDto,
   GamePhase,
-  JoinGameRequest,
-  PlayerDto,
   SetPhaseRequest,
   TerritoryDto,
   TradeCardsRequest,
   TradeCardsResponse,
 } from './types'
 
-export function createGame(request: CreateGameRequest) {
-  return api.post<GameDto, CreateGameRequest>('/api/games', request)
-}
-
-export function joinGame(gameId: string, request: JoinGameRequest) {
-  return api.post<PlayerDto, JoinGameRequest>(`/api/games/${gameId}/players`, request)
-}
-
-/** Leaves a game that has not started yet. Takes the player id, not the user id. */
-export function leaveGame(gameId: string, playerId: string) {
-  return api.delete(`/api/games/${gameId}/players/${playerId}`)
-}
-
 export function startGame(gameId: string) {
   return api.put<GameDto>(`/api/games/${gameId}/start`)
+}
+
+/** The player has seen the result of the won game. It is finished once every player still in it has. */
+export function acknowledgeResult(gameId: string) {
+  return api.post<void>(`/api/games/${gameId}/result-seen`)
 }
 
 export function deployTroops(gameId: string, territoryId: string, request: DeployTroopsRequest) {
@@ -48,8 +37,12 @@ export function endPhase(gameId: string, nextPhase: GamePhase) {
 }
 
 /** One round of dice. A conquered territory must be completed with completeConquest. */
-export function attack(gameId: string, request: AttackRequest) {
-  return api.post<AttackResultDto, AttackRequest>(`/api/games/${gameId}/gameplay/attack`, request)
+export function attack(gameId: string, request: AttackRequest, options?: RequestOptions) {
+  return api.post<AttackResultDto, AttackRequest>(
+    `/api/games/${gameId}/gameplay/attack`,
+    request,
+    options,
+  )
 }
 
 /** Keeps rolling until the territory is conquered or the attacker has one troop left. */

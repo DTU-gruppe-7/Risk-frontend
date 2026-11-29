@@ -1,16 +1,15 @@
-// Spillets typer. REST-DTO'erne kommer fra backendens openapi.json (src/types/backend.d.ts,
-// `npm run gen:api`), så en ændring i backenden viser sig som en typefejl ved `npm run build`.
-// Navnene er frontendens egne, så komponenterne ikke skal kende backendens klassenavne.
+// The game's types. The REST DTOs come from the backend's openapi.json (src/types/backend.d.ts,
+// `npm run gen:api`), so a change in the backend shows up as a type error in `npm run build`.
+// The names are the frontend's own, so the components need not know the backend's class names.
 //
-// Typerne for SignalR-beskederne nederst er håndskrevne, fordi hubben ikke indgår i OpenAPI.
-// De skal matche backendens GameHub/IGameClient, men bygger på de genererede typer, hvor det går.
+// The types for the SignalR messages at the bottom are hand-written, because the hub is not part of OpenAPI.
+// They must match the backend's GameHub/IGameClient, but build on the generated types where possible.
 import type { Schemas } from '../../api/schema'
 
-// --- Enums (strenge med C#-navnene, fordi backenden bruger JsonStringEnumConverter) ---
+// --- Enums (strings with the C# names, because the backend uses JsonStringEnumConverter) ---
 
-export type GameStatus = Schemas['GameState']
 export type GamePhase = Schemas['GamePhase']
-/** 'Fixed': et sæts værdi afhænger af kortene. 'Progressive': hvert byttet sæt giver mere end det forrige. */
+/** 'Fixed': a set's value depends on the cards. 'Progressive': every set traded gives more than the one before. */
 export type CardTradeMode = Schemas['CardTradeMode']
 export type GameVictoryMode = Schemas['GameVictoryMode']
 export type BattleSide = Schemas['BattleSide']
@@ -18,73 +17,62 @@ export type BonusCardType = Schemas['BonusCardType']
 
 // --- Spillet ---
 
-/** `mustTradeCards` er kun true for den aktuelle spiller, når backenden ikke lader dem fortsætte uden at bytte. */
+/** `mustTradeCards` is only true for the current player, when the backend will not let them go on without trading. */
 export type PlayerDto = Schemas['PlayerSummaryResponse']
 export type TerritoryDto = Schemas['TerritoryResponse']
-export type GameSettingsDto = Schemas['GameSettingResponse']
-/** `round` tælles fra 1. `upcomingTradeValues` er tom ved fast bonus. */
+/** `round` counts from 1. `upcomingTradeValues` is empty with fixed values. */
 export type GameDto = Schemas['GameDetailResponse']
-/** En erobring, der venter på, at angriberen flytter tropper ind. Territorie-id'er er state-id'er (TerritoryDto.id). */
+/** A conquest waiting for the attacker to move troops in. Territory ids are state ids (TerritoryDto.id). */
 export type PendingConquestDto = Schemas['PendingConquestResponse']
 
-// --- Lobbyen ---
-
-/** En spiller, som spillisten sender den: `id` er spillerens id (ikke brugerens) og bruges til at forlade spillet. */
-export type LobbyPlayerDto = Schemas['LobbyPlayerResponse']
-/** `turnTimeLimit` er sekunder pr. tur, 0 = ingen grænse. `players` er sorteret efter turrækkefølge. */
-export type GameSummaryDto = Schemas['GameSummaryResponse']
-/** Med `color` joiner værten i samme request. */
-export type CreateGameRequest = Schemas['CreateGameRequest']
-export type JoinGameRequest = Schemas['JoinGameRequest']
-
-// --- Handlinger (territorie-id'er er state-id'er, TerritoryDto.id, ikke kortets slugs) ---
+// --- Actions (territory ids are state ids, TerritoryDto.id, not the map's slugs) ---
 
 export type DeployTroopsRequest = Schemas['DeployTroopsRequest']
-/** Afslutter den aktuelle fase. Skal nævne den næste fase, så en gentaget request ikke kan springe én over. */
+/** Ends the current phase. Must name the next phase, so a repeated request cannot skip one. */
 export type SetPhaseRequest = Schemas['SetPhaseRequest']
 /**
- * `attackingTroopsCount` er angriberens terninger: 1-3 og færre end tropperne i territoriet.
- * `defendingTroopsCount` er udeladt: backenden ignorerer det og bestemmer selv forsvarerens terninger.
+ * `attackingTroopsCount` is the attacker's dice: 1-3 and fewer than the troops in the territory.
+ * The backend decides the defender's dice itself.
  */
-export type AttackRequest = Omit<Schemas['AttackRequest'], 'defendingTroopsCount'>
+export type AttackRequest = Schemas['AttackRequest']
 export type BlitzRequest = Schemas['BlitzRequest']
-/** Flytter tropper ind i et netop erobret territorie, hvilket afslutter erobringen. */
+/** Moves troops into a territory just conquered, which completes the conquest. */
 export type ConquestRequest = Schemas['ConquestRequest']
 export type FortifyRequest = Schemas['FortifyRequest']
 
 // --- Kamp ---
 
-/** Ét par terninger, serveren sammenlignede, og hvem der vandt det. */
+/** One pair of dice the server compared, and who won it. */
 export type DiceComparisonDto = Schemas['DiceComparisonDto']
-/** `comparisons` er ét pr. par, højeste først. Terninger uden par står kun i attackerDice/defenderDice. */
+/** `comparisons` has one entry per pair, highest first. Dice without a pair are only in attackerDice/defenderDice. */
 export type BattleRoundDto = Schemas['BlitzRoundDto']
 export type AttackResultDto = Schemas['AttackResultDto']
 export type BlitzResultDto = Schemas['BlitzResultDto']
 
-// --- Kort og missioner ---
+// --- Cards and missions ---
 
-/** `territoryIdentifier` er kortets slug for territoriet, eller null for et joker-kort. */
+/** `territoryIdentifier` is the card's slug for the territory, or null for a wild card. */
 export type BonusCardDto = Schemas['BonusCardResponse']
 export type TradeCardsRequest = Schemas['TradeCardsRequest']
-/** `bonusTerritoryId` er det territorie (state-id), der fik ekstra tropper for et kort, der viser det. */
+/** `bonusTerritoryId` is the territory (state id) that got extra troops for a card showing it. */
 export type TradeCardsResponse = Schemas['TradeCardsResponse']
-/** Hvad et bytte af kortene ville give. Rækkefølgen af kortene afgør, hvilket der giver bonussen. */
+/** What trading the cards would give. The order of the cards decides which one gives the bonus. */
 export type TradePreviewResponse = Schemas['TradePreviewResponse']
-/** Reglerne for kortbytte, ens for alle spil (GET /api/rules/card-trades). */
+/** The card trade rules, the same for every game (GET /api/rules/card-trades). */
 export type CardTradeRulesResponse = Schemas['CardTradeRulesResponse']
 export type MissionCardDto = Schemas['MissionCardResponse']
 
-// --- SignalR (håndskrevne: hubben er ikke i OpenAPI) ---
+// --- SignalR (hand-written: the hub is not in OpenAPI) ---
 
-/** Sendes af hubben efter hver ændring: samme former som GET /api/games/{id} og /territories. */
+/** Sent by the hub after every change: the same shapes as GET /api/games/{id} and /territories. */
 export interface GameUpdate {
   game: GameDto
   territories: TerritoryDto[]
 }
 
 /**
- * Sendes til hubben af den aktuelle spiller, når de vælger territorier, så de andre kan følge med.
- * Begge null rydder valget.
+ * Sent to the hub by the current player when they pick territories, so the others can follow along.
+ * Both null clears the selection.
  */
 export interface SelectTerritoriesRequest {
   sourceTerritoryId: string | null
@@ -92,20 +80,20 @@ export interface SelectTerritoriesRequest {
 }
 
 /**
- * Sendes af hubben til de andre spillere, når den aktuelle spiller vælger territorier. Med fog of
- * war udelader backenden (null) de territorier, modtageren ikke kan se.
+ * Sent by the hub to the other players when the current player picks territories. Under fog of
+ * war the backend leaves out (null) the territories the receiver cannot see.
  */
 export interface TerritorySelectionDto extends SelectTerritoriesRequest {
   gameId: string
   playerId: string
 }
 
-/** Hvorfor spilleren fik kort: for en erobring i sin tur, eller fra en spiller, de slog ud. */
+/** Why the player got cards: for a conquest in their turn, or from a player they knocked out. */
 export type CardsReceivedReason = 'Conquest' | 'Elimination'
 
 /**
- * Sendes kun til den spiller, der fik nye kort, aldrig til hele spillet. Indeholder kun de nye kort,
- * ikke hele hånden, og sendes ikke igen efter en genindlæsning.
+ * Only sent to the player who got new cards, never to the whole game. Holds only the new cards,
+ * not the whole hand, and is not sent again after a reload.
  */
 export interface CardsReceivedDto {
   gameId: string
@@ -114,10 +102,10 @@ export interface CardsReceivedDto {
 }
 
 /**
- * Sendes af hubben til de andre deltagere, når en spiller kaster terninger i et enkelt angreb (ikke
- * blitz), lige før GameUpdated for samme angreb. Troppetallene er fra før kastet, så terningerne kan
- * vises, før resultatet ses på kortet. Med fog of war får kun de, der kan se begge territorier, den
- * (forsvareren får den altid). Territorie-id'er er state-id'er (TerritoryDto.id).
+ * Sent by the hub to the other participants when a player rolls the dice in a single attack (not
+ * blitz), right before GameUpdated for the same attack. The troop counts are from before the roll, so the dice can
+ * be shown before the result is seen on the map. Under fog of war only those who can see both territories get it
+ * (the defender always does). Territory ids are state ids (TerritoryDto.id).
  */
 export interface AttackRolledDto {
   gameId: string

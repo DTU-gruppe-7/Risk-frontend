@@ -16,6 +16,7 @@ export const AUTH_ENDPOINTS = {
 
 export const HUB_URLS = {
   game: '/hubs/game',
+  lobby: '/hubs/lobby',
 } as const
 
 // Renew the access token when less than this much of its lifetime remains.

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import MapBackdrop from '../feature/map/MapBackdrop'
-import { mapQuery } from '../feature/map/queries'
-import { Panel } from '../ui/Panel'
+import MapBackdrop from '../map/MapBackdrop'
+import { mapQuery } from '../map/queries'
+import { Panel } from '../../ui/panels'
 
 /**
  * The frame around the login pages: the same blurred board, wordmark and frosted panel as the lobby.

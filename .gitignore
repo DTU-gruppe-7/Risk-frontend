@@ -3,7 +3,7 @@
 # ============================================================================
 
 # ----------------------------------------------------------------------------
-# Afhængigheder og build-output
+# Dependencies and build output
 # ----------------------------------------------------------------------------
 node_modules/
 dist/
@@ -13,7 +13,7 @@ build/
 *.tsbuildinfo
 
 # ----------------------------------------------------------------------------
-# Logs og cache
+# Logs and cache
 # ----------------------------------------------------------------------------
 logs/
 *.log
@@ -25,10 +25,10 @@ pnpm-debug.log*
 .npm/
 
 # ----------------------------------------------------------------------------
-# Miljøvariabler
+# Environment variables
 #
-# Vite udstiller alt med VITE_-præfiks til browseren, så læg aldrig
-# hemmeligheder i disse filer - kun API-URL'er og lignende.
+# Vite exposes everything with the VITE_ prefix to the browser, so never put
+# secrets in these files - only API URLs and the like.
 # ----------------------------------------------------------------------------
 .env
 .env.*
@@ -43,7 +43,7 @@ playwright-report/
 test-results/
 
 # ----------------------------------------------------------------------------
-# Editor og IDE
+# Editor and IDE
 # ----------------------------------------------------------------------------
 .idea/
 *.swp
@@ -66,10 +66,10 @@ ehthumbs.db
 desktop.ini
 
 # ----------------------------------------------------------------------------
-# Bemærk: src/types/backend.d.ts er IKKE ignoreret.
-# Den er genereret, men skal versioneres, så repoet kan bygge uden at
-# backenden kører. Se README for hvordan den opdateres.
+# Note: src/types/backend.d.ts is NOT ignored.
+# It is generated, but versioned, so the repo can build without
+# the backend running. See the README for how to update it.
 # ----------------------------------------------------------------------------
 
-# Claude Code (lokal, ikke versioneret)
+# Claude Code (local, not versioned)
 CLAUDE.md

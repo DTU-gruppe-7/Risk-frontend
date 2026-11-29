@@ -854,12 +854,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lists games, optionally filtered by state. */
+        /** Lists games, newest first, optionally filtered by state. */
         get: {
             parameters: {
                 query?: {
-                    /** @description Optional filter: Lobby | InProgress | Finished */
-                    state?: components["schemas"]["GameState"];
+                    /** @description Optional filter: Lobby | InProgress | Concluding | Finished. Repeat it for several states. */
+                    state?: components["schemas"]["GameState"][];
                 };
                 header?: never;
                 path?: never;
@@ -1051,7 +1051,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/games/{id}/end": {
+    "/api/games/{id}/result-seen": {
         parameters: {
             query?: never;
             header?: never;
@@ -1059,8 +1059,12 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Ends the game (InProgress → Finished). Only the host may do this. */
-        put: {
+        put?: never;
+        /**
+         * The caller has seen the result of the won game. The game is finished once every player still
+         *     in it has seen the result, or 24 hours after it was won. Calling it again changes nothing.
+         */
+        post: {
             parameters: {
                 query?: never;
                 header?: never;
@@ -1071,18 +1075,14 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Game ended. */
-                200: {
+                /** @description Noted. Nothing changes for a host who only watches. */
+                204: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content: {
-                        "text/plain": components["schemas"]["GameDetailResponse"];
-                        "application/json": components["schemas"]["GameDetailResponse"];
-                        "text/json": components["schemas"]["GameDetailResponse"];
-                    };
+                    content?: never;
                 };
-                /** @description Caller is not the host. */
+                /** @description Caller is not part of the game. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -1104,7 +1104,7 @@ export interface paths {
                         "text/json": components["schemas"]["ProblemDetails"];
                     };
                 };
-                /** @description Game is not in InProgress state. */
+                /** @description The game has not been won. */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -1117,7 +1117,6 @@ export interface paths {
                 };
             };
         };
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1293,131 +1292,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/games/{id}/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Returns the settings for a game. */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Settings returned. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["GameSettingResponse"];
-                        "application/json": components["schemas"]["GameSettingResponse"];
-                        "text/json": components["schemas"]["GameSettingResponse"];
-                    };
-                };
-                /** @description Game or settings not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-            };
-        };
-        /** Updates game settings. Only allowed for the host while in Lobby state. */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateGameSettingRequest"];
-                    "text/json": components["schemas"]["UpdateGameSettingRequest"];
-                    "application/*+json": components["schemas"]["UpdateGameSettingRequest"];
-                };
-            };
-            responses: {
-                /** @description Settings updated. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["GameSettingResponse"];
-                        "application/json": components["schemas"]["GameSettingResponse"];
-                        "text/json": components["schemas"]["GameSettingResponse"];
-                    };
-                };
-                /** @description Invalid settings. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Caller is not the host. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Game not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Game has already started. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/map": {
         parameters: {
             query?: never;
@@ -1521,80 +1395,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/games/{gameId}/mission-cards/{id}/complete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Marks a mission as completed — the assigned player wins. */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    gameId: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Mission completed. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["MissionCardResponse"];
-                        "application/json": components["schemas"]["MissionCardResponse"];
-                        "text/json": components["schemas"]["MissionCardResponse"];
-                    };
-                };
-                /** @description Caller is not part of the game. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Mission card not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Mission not assigned or already completed. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/Ping": {
         parameters: {
             query?: never;
@@ -1602,7 +1402,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Returnerer servertid og status. */
+        /** Returns the server time and status. */
         get: {
             parameters: {
                 query?: never;
@@ -1640,42 +1440,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lists all players in a game. */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    gameId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Player list returned. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["PlayerDetailResponse"][];
-                        "application/json": components["schemas"]["PlayerDetailResponse"][];
-                        "text/json": components["schemas"]["PlayerDetailResponse"][];
-                    };
-                };
-                /** @description Game not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-            };
-        };
+        get?: never;
         put?: never;
         /** Joins the game as the authenticated user. Only allowed in Lobby state. */
         post: {
@@ -1754,43 +1519,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Returns a single player by ID. */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    gameId: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Player returned. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["PlayerDetailResponse"];
-                        "application/json": components["schemas"]["PlayerDetailResponse"];
-                        "text/json": components["schemas"]["PlayerDetailResponse"];
-                    };
-                };
-                /** @description Player or game not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-            };
-        };
+        get?: never;
         put?: never;
         post?: never;
         /** Removes the player from the game. Only allowed in Lobby state and by the player themselves. */
@@ -1848,69 +1577,6 @@ export interface paths {
                 };
             };
         };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games/{gameId}/players/{id}/eliminate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Administrative fallback for eliminating a player who owns no territories. Only the game host may call it. */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    gameId: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Player eliminated. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["PlayerDetailResponse"];
-                        "application/json": components["schemas"]["PlayerDetailResponse"];
-                        "text/json": components["schemas"]["PlayerDetailResponse"];
-                    };
-                };
-                /** @description Caller is not the game host. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Player not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1992,58 +1658,6 @@ export interface paths {
                     };
                 };
                 /** @description Game not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/games/{gameId}/territories/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Returns a single territory's state. */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    gameId: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Territory returned. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["TerritoryResponse"];
-                        "application/json": components["schemas"]["TerritoryResponse"];
-                        "text/json": components["schemas"]["TerritoryResponse"];
-                    };
-                };
-                /** @description Territory not found. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -2155,98 +1769,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/users/me": {
+    "/api/users/me/games": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Returns the authenticated user's profile. */
+        /** Lists the games the authenticated user plays in or hosts. The most recently ended first, then the newest. */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Optional filter: Lobby | InProgress | Concluding | Finished. Repeat it for several states. */
+                    state?: components["schemas"]["GameState"][];
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description Profile returned. */
+                /** @description List of games returned. */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["UserResponse"];
-                        "application/json": components["schemas"]["UserResponse"];
-                        "text/json": components["schemas"]["UserResponse"];
-                    };
-                };
-                /** @description User not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
+                        "text/plain": components["schemas"]["GameSummaryResponse"][];
+                        "application/json": components["schemas"]["GameSummaryResponse"][];
+                        "text/json": components["schemas"]["GameSummaryResponse"][];
                     };
                 };
             };
         };
-        /** Updates the authenticated user's name. */
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateUserRequest"];
-                    "text/json": components["schemas"]["UpdateUserRequest"];
-                    "application/*+json": components["schemas"]["UpdateUserRequest"];
-                };
-            };
-            responses: {
-                /** @description Profile updated. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["UserResponse"];
-                        "application/json": components["schemas"]["UserResponse"];
-                        "text/json": components["schemas"]["UserResponse"];
-                    };
-                };
-                /** @description Name is empty. */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description User not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-            };
-        };
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2274,11 +1830,6 @@ export interface components {
              * @description How many dice the attacker rolls: 1–3, leaving one troop behind.
              */
             attackingTroopsCount: number;
-            /**
-             * Format: int32
-             * @description Ignored: the server always rolls as many dice as the defender may. Will be removed.
-             */
-            defendingTroopsCount?: null | number;
             /**
              * Format: int32
              * @description Troops to move in if the territory is conquered; null leaves the conquest pending.
@@ -2472,13 +2023,17 @@ export interface components {
             cardTradeMode: components["schemas"]["CardTradeMode"];
         };
         /** @enum {unknown} */
-        GameState: "Lobby" | "InProgress" | "Finished";
+        GameState: "Lobby" | "InProgress" | "Concluding" | "Finished";
         GameSummaryResponse: {
             /** Format: uuid */
             id: string;
+            /** Format: int64 */
+            version: number;
             /** Format: uuid */
             hostId: string;
             state: components["schemas"]["GameState"];
+            /** Format: uuid */
+            winnerId: null | string;
             /** Format: int32 */
             playerCount: number;
             /** Format: int32 */
@@ -2491,6 +2046,8 @@ export interface components {
             turnTimeLimit: number;
             /** Format: date-time */
             createdAt: string;
+            /** Format: date-time */
+            endedAt: null | string;
             players: components["schemas"]["LobbyPlayerResponse"][];
         };
         /** @enum {unknown} */
@@ -2503,6 +2060,7 @@ export interface components {
             id: string;
             /** Format: uuid */
             userId: string;
+            userName: string;
             color: string;
         };
         LoginRequest: {
@@ -2585,6 +2143,7 @@ export interface components {
             reinforcementTroops: number;
             isEliminated: boolean;
             mustTradeCards: boolean;
+            hasSeenResult: boolean;
         };
         ProblemDetails: {
             type?: null | string;
@@ -2642,32 +2201,6 @@ export interface components {
             bonusTerritoryId: null | string;
             /** Format: int32 */
             bonusTroops: number;
-        };
-        UpdateGameSettingRequest: {
-            /** Format: int32 */
-            maxPlayers: number;
-            /** Format: int32 */
-            turnTimeLimit: number;
-            hasFogOfWar: boolean;
-            hasMissions: boolean;
-            /**
-             * Format: int32
-             * @default 0
-             */
-            blizzardCount: number;
-            victoryMode?: null | components["schemas"]["GameVictoryMode"];
-            cardTradeMode?: null | components["schemas"]["CardTradeMode"];
-        };
-        UpdateUserRequest: {
-            userName: string;
-        };
-        UserResponse: {
-            /** Format: uuid */
-            id: string;
-            userName: string;
-            email: string;
-            /** Format: date-time */
-            createdAt: string;
         };
         ValidationProblemDetails: {
             type?: null | string;

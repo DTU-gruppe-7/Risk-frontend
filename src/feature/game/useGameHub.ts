@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useAuth } from '../../auth/useAuth'
+import { useAuth } from '../auth/useAuth'
 import { gameHub } from '../../realtime/gameHub'
 import { useHubGroup } from '../../realtime/useHubGroup'
 import { gameQuery, handQuery, territoriesQuery } from './queries'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MAP_HEIGHT, MAP_WIDTH, territoryGeometries } from './geometry'
-import { languages, territoryNames } from './names'
+import { territoryNames } from './names'
 import { seaRoutes } from './seaRoutes'
 
 // The map is drawn from hand-maintained data in several files. These tests catch a
@@ -14,12 +14,13 @@ describe('the map data', () => {
     expect(new Set(ids).size).toBe(42)
   })
 
-  it.each(languages)('has a name in "%s" for every territory, and no others', (language) => {
-    const names = territoryNames[language]
-
-    expect(Object.keys(names).sort()).toEqual([...ids].sort())
-    expect(Object.values(names).every((name) => name.trim().length > 0)).toBe(true)
-  })
+  it.each(Object.entries(territoryNames))(
+    'has a name in "%s" for every territory, and no others',
+    (_, names) => {
+      expect(Object.keys(names).sort()).toEqual([...ids].sort())
+      expect(Object.values(names).every((name) => name.trim().length > 0)).toBe(true)
+    },
+  )
 
   it('places every label inside the map', () => {
     for (const { id, labelPosition } of territoryGeometries) {

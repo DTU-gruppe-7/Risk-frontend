@@ -1,11 +1,11 @@
 name: Trivy
 
-# Nat-scanning af develop: fanger nye CVE'er i et uændret image. Fejler (og giver besked)
-# ved kendte, rettede CRITICAL/HIGH-sårbarheder, og opdaterer code scanning, så fundene
-# lukkes automatisk, når de er rettet.
+# Nightly scan of develop: catches new CVEs in an unchanged image. Fails (and notifies)
+# on known, fixed CRITICAL/HIGH vulnerabilities, and updates code scanning, so the findings
+# are closed automatically once they are fixed.
 on:
   schedule:
-    - cron: '30 0 * * *' # før CD's nat-build kl. 01:00 UTC
+    - cron: '30 0 * * *' # before CD's nightly build at 01:00 UTC
   workflow_dispatch:
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - name: Byg image
+      - name: Build image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -34,7 +34,7 @@ jobs:
           load: true
           cache-from: type=gha,scope=frontend
 
-      - name: Trivy-scan (SARIF)
+      - name: Trivy scan (SARIF)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: risk-frontend:scan
@@ -45,13 +45,13 @@ jobs:
           limit-severities-for-sarif: true
           exit-code: '0'
 
-      - name: Upload Trivy-resultater
+      - name: Upload Trivy results
         uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4
         with:
           sarif_file: trivy.sarif
           category: trivy-image
 
-      - name: Trivy-scan (blokerende)
+      - name: Trivy scan (blocking)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         env:
           TRIVY_SKIP_DB_UPDATE: 'true' # databasen er hentet i forrige trin

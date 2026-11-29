@@ -1,10 +1,10 @@
-// ---- Id'er (skal matche backenden) ----
+// ---- Ids (must match the backend) ----
 export type TerritoryId = string
 export type ContinentId =
   'north-america' | 'south-america' | 'europe' | 'africa' | 'asia' | 'australia'
 export type PlayerId = string
 
-// ---- Frontend: kun visuelt ----
+// ---- Frontend: visual only ----
 export interface Point {
   x: number
   y: number
@@ -12,11 +12,11 @@ export interface Point {
 
 export interface TerritoryGeometry {
   id: TerritoryId
-  path: string // SVG "d"-attribut
-  labelPosition: Point // hvor navn + enheder tegnes
+  path: string // SVG "d" attribute
+  labelPosition: Point // where the name + units are drawn
 }
 
-// ---- Backend: det statiske kort (GET /api/map, seedet i databasen) ----
+// ---- Backend: the static map (GET /api/map, seeded in the database) ----
 export interface MapContinentDto {
   id: ContinentId
   name: string
@@ -34,25 +34,25 @@ export interface MapDto {
   territories: MapTerritoryDto[]
 }
 
-// Kortet i den form Board bruger det
+// The map in the shape Board uses it
 export interface TerritoryInfo {
   id: TerritoryId
   continent: ContinentId
   adjacent: TerritoryId[]
 }
 
-// ---- Frontend: Kun visuelt ----
+// ---- Frontend: visual only ----
 export type TerritoryNames = Record<TerritoryId, string>
 
-// ---- Backend: spiltilstand (ændrer sig løbende) ----
+// ---- Backend: game state (changes all the time) ----
 export interface TerritoryState {
   stateId: string
   territoryId: TerritoryId
-  ownerId: PlayerId | null // null = ingen ejer endnu
+  ownerId: PlayerId | null // null = no owner yet
   units: number
-  /** Fog of war: om spilleren må se feltet. Beregnes pr. spiller i backenden. */
+  /** Fog of war: whether the player may see the territory. Computed per player in the backend. */
   visible: boolean
-  /** Blizzard-mode: ufremkommeligt hele spillet. Offentligt, altid synligt. */
+  /** Blizzard mode: impassable for the whole game. Public, always visible. */
   blizzard: boolean
 }
 

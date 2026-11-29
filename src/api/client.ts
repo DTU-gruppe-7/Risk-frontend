@@ -2,7 +2,10 @@ import { API_BASE_URL } from './config'
 import { ApiError, type ProblemDetails } from './errors'
 import { getValidAccessToken, refreshSession } from './auth/session'
 
-export type QueryParams = Record<string, string | number | boolean | null | undefined>
+type QueryValue = string | number | boolean | null | undefined
+
+/** An array value is sent as the key repeated (?state=Lobby&state=InProgress). */
+export type QueryParams = Record<string, QueryValue | readonly QueryValue[]>
 
 export interface RequestOptions {
   query?: QueryParams
@@ -107,8 +110,6 @@ export function createApiClient(baseUrl: string, tokens: TokenProvider) {
   }
 }
 
-export type ApiClient = ReturnType<typeof createApiClient>
-
 /** The app's client, wired to the in-memory session. */
 export const api = createApiClient(API_BASE_URL, {
   getAccessToken: getValidAccessToken,
@@ -120,8 +121,10 @@ function buildUrl(baseUrl: string, path: string, query?: QueryParams) {
 
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(query)) {
-    // Skip empty values so optional filters can be passed directly.
-    if (value !== undefined && value !== null) params.append(key, String(value))
+    for (const item of Array.isArray(value) ? value : [value]) {
+      // Skip empty values so optional filters can be passed directly.
+      if (item !== undefined && item !== null) params.append(key, String(item))
+    }
   }
   const qs = params.toString()
   return baseUrl + path + (qs ? `?${qs}` : '')

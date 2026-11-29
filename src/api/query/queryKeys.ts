@@ -4,7 +4,10 @@ export const queryKeys = {
   map: () => ['map'] as const,
   games: {
     all: () => ['games'] as const,
+    // The lobby's list: open and running games. Finished games are only in finished().
     list: () => ['games', 'list'] as const,
+    // The current user's finished games. The cache is cleared when the user changes (see AuthProvider).
+    finished: () => ['games', 'finished'] as const,
     detail: (gameId: string) => ['games', 'detail', gameId] as const,
     territories: (gameId: string) => ['games', 'territories', gameId] as const,
     // The current user's own cards. The cache is cleared when the user changes (see AuthProvider).

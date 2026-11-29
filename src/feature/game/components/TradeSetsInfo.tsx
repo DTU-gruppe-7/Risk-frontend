@@ -1,7 +1,7 @@
 import { CARD_TYPE_NAMES } from '../rules'
 import type { BonusCardType, CardTradeMode, CardTradeRulesResponse } from '../types'
 import CardIcon from './CardIcon'
-import { SectionHeading } from './ui'
+import { SectionHeading } from '../../../ui/panels'
 
 /** The trades shown when the bonus is progressive: the next one in the game, and the two after it. */
 const UPCOMING_TRADE_LABELS = ['Nu', 'Næste', 'Derefter']

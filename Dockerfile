@@ -1,28 +1,28 @@
 # syntax=docker/dockerfile:1
 
-# Base-images er pinnet til digest (uforanderlige). Tagget står med for læsbarhed,
-# og så Dependabot kan finde og opdatere dem.
+# Base images are pinned to a digest (immutable). The tag is kept for readability,
+# and so Dependabot can find and update them.
 
 # ---------- Build ----------
 FROM node:26-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-# --ignore-scripts: ingen husky-hooks og ingen vilkårlige postinstall-scripts fra afhængigheder
-# --no-audit/--no-fund: ingen netværkskald og støj, som ikke hører hjemme i et build
+# --ignore-scripts: no husky hooks and no arbitrary postinstall scripts from dependencies
+# --no-audit/--no-fund: no network calls and noise that do not belong in a build
 RUN npm ci --ignore-scripts --no-audit --no-fund
 
 COPY . .
 RUN npm run build
 
 # ---------- Runtime ----------
-# Chainguards nginx-image: kun nginx og dets biblioteker, ingen shell og ingen
-# pakkemanager. Det genbygges dagligt med sikkerhedsrettelser, og Dependabot bumper
-# digestet. Uden shell er der ingen HEALTHCHECK i imaget; /healthz tjekkes udefra.
-FROM cgr.dev/chainguard/nginx:latest@sha256:ba5aa74c274cd201b614f2dc2817fe5de5e58f7bd249a7b81ca07b7f181f8ed7 AS runtime
+# Chainguard's nginx image: only nginx and its libraries, no shell and no
+# package manager. It is rebuilt daily with security fixes, and Dependabot bumps
+# the digest. Without a shell there is no HEALTHCHECK in the image; /healthz is checked from outside.
+FROM cgr.dev/chainguard/nginx:latest@sha256:d239032a6d1b60f24b60dc3366fcd4130e27b1a8f6c0c112c234b88db09755b9 AS runtime
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /app/dist /usr/share/nginx/html
-# Imaget kører allerede som uid 65532 (nonroot), men det skrives eksplicit, så det er
-# tydeligt ved review og ikke afhænger af base-imagets standard
+# The image already runs as uid 65532 (nonroot), but it is written explicitly, so it is
+# clear in review and does not depend on the base image's default
 USER 65532
 EXPOSE 8080

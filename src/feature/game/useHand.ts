@@ -6,6 +6,13 @@ import type { BonusCardDto, CardsReceivedDto } from './types'
 
 const NO_CARDS: BonusCardDto[] = []
 
+/** Identifies the cards of a message, whatever order they come in. NewCardsBanner keys by it. */
+export const cardsKeyOf = (received: CardsReceivedDto) =>
+  received.cards
+    .map((card) => card.id)
+    .sort()
+    .join()
+
 /**
  * The current user's bonus cards as the server has them, and the cards they have just got, to
  * announce.
@@ -24,7 +31,13 @@ export function useHand(gameId: string) {
   const onCardsReceived = useEffectEvent((message: CardsReceivedDto) => {
     // A message without cards would never be announced, and hold up the announcements after it.
     if (message.gameId !== gameId || message.cards.length === 0) return
-    setReceived((queue) => [...queue, message])
+    const key = cardsKeyOf(message)
+    setReceived((queue) =>
+      // The same cards twice in the queue would share a key in NewCardsBanner, so the second would
+      // never be announced and would hold up the turn banner for good. Only the queue is checked:
+      // a card traded in goes back in the deck and may rightly be received again later.
+      queue.some((queued) => cardsKeyOf(queued) === key) ? queue : [...queue, message],
+    )
     void queryClient.invalidateQueries({ queryKey: handQuery(gameId).queryKey })
   })
 
@@ -40,5 +53,3 @@ export function useHand(gameId: string) {
     isAnnouncing: received.length > 0,
   }
 }
-
-export type Hand = ReturnType<typeof useHand>

@@ -9,7 +9,7 @@ import {
   fortify,
   startGame,
   tradeCards,
-} from './mutations'
+} from './api'
 import type { BattleRoundDto, GamePhase } from './types'
 import type { TerritoryState } from '../map/types'
 
@@ -26,6 +26,24 @@ interface Move {
 
 /** An attack: one roll with the given number of dice, or a blitz when dice is left out. */
 export type BattleVariables = Move & { dice?: number }
+
+/**
+ * How long to wait for the server to answer a single attack roll. The dice tumble on the map until
+ * it answers (see useAttackReveal), so without a limit a request that never ends leaves them there.
+ */
+export const ATTACK_TIMEOUT_MS = 10_000
+
+/** One attack roll, given up with a Danish message if the server does not answer in time. */
+async function attackWithTimeout(gameId: string, request: Parameters<typeof attack>[1]) {
+  try {
+    return await attack(gameId, request, { signal: AbortSignal.timeout(ATTACK_TIMEOUT_MS) })
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'TimeoutError') {
+      throw new Error('Serveren svarede ikke på angrebet. Prøv igen.', { cause: error })
+    }
+    throw error
+  }
+}
 
 /**
  * Refetches everything an action in the game can change. Run after every action, also a
@@ -64,7 +82,10 @@ export function useGameActions(gameId: string) {
           return { rounds: result.rounds, conquered: result.territoryConquered }
         }
         // The server decides how many dice the defender rolls.
-        const result = await attack(gameId, { ...territories, attackingTroopsCount: dice })
+        const result = await attackWithTimeout(gameId, {
+          ...territories,
+          attackingTroopsCount: dice,
+        })
         return { rounds: [result], conquered: result.territoryConquered }
       },
       onSettled,

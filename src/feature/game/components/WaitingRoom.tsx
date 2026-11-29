@@ -1,6 +1,8 @@
 import type { GameDto } from '../types'
 import { useStartGame } from '../useGameActions'
-import { Button, ErrorText, Hint, Panel } from './ui'
+import { Button } from '../../../ui/buttons'
+import { Hint, InlineError } from '../../../ui/feedback'
+import { SidePanel } from '../../../ui/panels'
 
 const MIN_PLAYERS = 2
 
@@ -10,7 +12,7 @@ export default function WaitingRoom({ game, isHost }: { game: GameDto; isHost: b
   const hasEnoughPlayers = game.players.length >= MIN_PLAYERS
 
   return (
-    <Panel title="Venter på spillere">
+    <SidePanel title="Venter på spillere">
       <p>
         {game.players.length}
         {game.settings && ` af ${game.settings.maxPlayers}`} spillere er med.
@@ -25,7 +27,7 @@ export default function WaitingRoom({ game, isHost }: { game: GameDto; isHost: b
       ) : (
         <Hint>Venter på, at værten starter spillet.</Hint>
       )}
-      <ErrorText error={start.error} />
-    </Panel>
+      <InlineError error={start.error} />
+    </SidePanel>
   )
 }

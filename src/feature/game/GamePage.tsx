@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, type ErrorComponentProps } from '@tanstack/react-router'
-import { useAuth } from '../../auth/useAuth'
+import { useAuth } from '../auth/useAuth'
 import { isApiError } from '../../api/errors'
 import Board from '../map/Board'
 import MapBackdrop from '../map/MapBackdrop'
@@ -13,6 +13,8 @@ import AttackDice from './components/AttackDice'
 import BackToLobbyLink from './components/BackToLobbyLink'
 import CardsPanel from './components/CardsPanel'
 import GameOver from './components/GameOver'
+import GameOverDialog from './components/GameOverDialog'
+import MissionDialog from './components/MissionDialog'
 import MissionPanel from './components/MissionPanel'
 import NewCardsBanner from './components/NewCardsBanner'
 import PlayerList from './components/PlayerList'
@@ -23,6 +25,8 @@ import WaitingRoom from './components/WaitingRoom'
 import { useGame } from './useGame'
 import { troopRouteOf } from './rules'
 import { useHand } from './useHand'
+import { useMissionIntro } from './useMissionIntro'
+import { useResultSeen } from './useResultSeen'
 import { useOpponentSelection, useShareSelection } from './useLiveSelection'
 import { useAttackReveal } from './useAttackReveal'
 import { useTurn } from './useTurn'
@@ -91,9 +95,14 @@ export default function GamePage() {
   const { frameRef, scale } = useMapScale()
 
   const isPlaying = game.state === 'InProgress'
+  // Won: nothing more can be played. Concluding until every player still in it has seen the result.
+  const isOver = game.state === 'Concluding' || game.state === 'Finished'
+  const result = useResultSeen(gameId, game, me)
   // Missions are dealt when the game starts, so there is nothing to show in the lobby.
   const hasMission = Boolean(me && game.settings?.hasMissions && game.state !== 'Lobby')
   const hasCards = Boolean(me && isPlaying)
+  // The mission is the first thing every player sees once the game has started.
+  const missionIntro = useMissionIntro(gameId, hasMission && isPlaying)
 
   const tabs: SideBarTab<PanelId>[] = [
     { id: 'players', label: 'Spillere', count: game.players.length },
@@ -111,7 +120,7 @@ export default function GamePage() {
           <TurnStatus game={game} me={me} connectionStatus={connectionStatus} />
         ) : (
           <span className="font-serif text-lg text-amber-50">
-            {game.state === 'Lobby' ? 'Venter på spillere' : 'Spillet er slut'}
+            {isOver ? 'Spillet er slut' : 'Venter på spillere'}
           </span>
         )}
       </header>
@@ -131,7 +140,7 @@ export default function GamePage() {
             />
           )}
           {game.state === 'Lobby' && <WaitingRoom game={game} isHost={game.hostId === user?.id} />}
-          {game.state === 'Finished' && <GameOver game={game} me={me} />}
+          {isOver && <GameOver game={game} me={me} />}
 
           <SideBarTabs tabs={tabs} openId={openPanel} onChange={setOpenPanel} />
           {openPanel === 'players' && (
@@ -187,11 +196,21 @@ export default function GamePage() {
                 <AttackDice reveal={attackReveal} players={board.players} scale={scale} />
               )}
               {/* The new cards first, so they can be seen before the next player's turn is shown. */}
-              <TurnBanner game={game} me={me} scale={scale} waiting={hand.isAnnouncing} />
+              <TurnBanner
+                game={game}
+                me={me}
+                scale={scale}
+                waiting={hand.isAnnouncing || missionIntro.isOpen}
+              />
             </div>
           </div>
         </div>
       </div>
+
+      {result.isOpen && <GameOverDialog game={game} me={me} onSeen={result.markSeen} />}
+      {missionIntro.isOpen && (
+        <MissionDialog missions={missionIntro.missions} onOk={missionIntro.acknowledge} />
+      )}
     </main>
   )
 }

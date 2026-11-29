@@ -1,35 +1,42 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { queryKeys } from '../api/query/queryKeys'
+import { queryKeys } from '../../api/query/queryKeys'
 import { describeAuthError } from '../auth/authErrors'
 import { useAuth, useForgotPassword, useLogout } from '../auth/useAuth'
-import { createGame, joinGame, leaveGame, startGame } from '../feature/game/mutations'
-import { gamesQuery, territoriesQuery } from '../feature/game/queries'
-import CreateGamePanel from '../feature/lobby/CreateGamePanel'
-import InProgressGamesPanel from '../feature/lobby/InProgressGamesPanel'
-import MapBackdrop from '../feature/map/MapBackdrop'
-import OpenGamesPanel from '../feature/lobby/OpenGamesPanel'
+import { startGame } from '../game/api'
+import { territoriesQuery } from '../game/queries'
+import { createGame, joinGame, leaveGame } from './api'
+import { gamesQuery } from './queries'
+import CreateGamePanel from './CreateGamePanel'
+import MapBackdrop from '../map/MapBackdrop'
+import MyGamesPanel from './MyGamesPanel'
+import OpenGamesPanel from './OpenGamesPanel'
+import { useLobbyHub } from './useLobbyHub'
 
 const LOBBY_POLL_INTERVAL_MS = 5000
 
 /** The lobby: the board blurred in the background, with panels to create, join and start games. */
-function App() {
+function LobbyPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { user } = useAuth()
   const logoutMutation = useLogout()
   // The password is changed through the same mail link as "Glemt password", so the mail proves it is them.
   const changePasswordMutation = useForgotPassword()
-  // Poll so games others create, join or start show up without pressing "Opdater".
-  // TanStack Query pauses the polling while the tab is in the background.
-  const games = useQuery({ ...gamesQuery(), refetchInterval: LOBBY_POLL_INTERVAL_MS })
+  // Games others create, join or start are pushed by the lobby hub. Without a live connection
+  // we poll instead. TanStack Query pauses the polling while the tab is in the background.
+  const lobbyStatus = useLobbyHub()
+  const refetchInterval = lobbyStatus === 'connected' ? false : LOBBY_POLL_INTERVAL_MS
+  const games = useQuery({ ...gamesQuery(), refetchInterval })
 
   const openGames = games.data?.filter((game) => game.state === 'Lobby') ?? []
-  // Only started games the user plays in, so "Fortsæt" always leads somewhere they belong.
+  // Only started games the user plays in, so "Fortsæt" always leads somewhere they belong. A won
+  // game stays here until every player has seen the result.
   const myInProgressGames =
     games.data?.filter(
       (game) =>
-        game.state === 'InProgress' && game.players.some((player) => player.userId === user?.id),
+        (game.state === 'InProgress' || game.state === 'Concluding') &&
+        game.players.some((player) => player.userId === user?.id),
     ) ?? []
 
   const joinMutation = useMutation({
@@ -123,11 +130,9 @@ function App() {
             <OpenGamesPanel
               games={openGames}
               isLoading={games.isLoading}
-              isRefreshing={games.isFetching && !games.isLoading}
               loadError={games.error}
               actionError={joinMutation.error ?? leaveMutation.error ?? startMutation.error}
               currentUserId={user?.id}
-              onRefresh={() => void games.refetch()}
               onJoin={(game, color) => joinMutation.mutate({ gameId: game.id, color })}
               onLeave={(game, playerId) => leaveMutation.mutate({ gameId: game.id, playerId })}
               onStart={(game) => startMutation.mutate(game.id)}
@@ -135,7 +140,9 @@ function App() {
               isLeaving={leaveMutation.isPending}
               isStarting={startMutation.isPending}
             />
-            {!games.isLoading && !games.error && <InProgressGamesPanel games={myInProgressGames} />}
+            {!games.isLoading && !games.error && (
+              <MyGamesPanel inProgressGames={myInProgressGames} currentUserId={user?.id} />
+            )}
           </div>
         </div>
       </main>
@@ -143,4 +150,4 @@ function App() {
   )
 }
 
-export default App
+export default LobbyPage
