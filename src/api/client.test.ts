@@ -68,6 +68,16 @@ describe('requests', () => {
     expect(sent(fetchMock).url).toBe('https://example.test/api/games?state=Lobby&page=2&mine=true')
   })
 
+  it('repeats the key for every value in an array', async () => {
+    const fetchMock = stubFetch(respond(200, []))
+
+    await createApiClient('https://example.test', fakeTokens('t')).get('/api/games', {
+      query: { state: ['Lobby', null, 'InProgress'] },
+    })
+
+    expect(sent(fetchMock).url).toBe('https://example.test/api/games?state=Lobby&state=InProgress')
+  })
+
   it('returns undefined for an empty answer such as 204 No Content', async () => {
     stubFetch(respond(204))
 

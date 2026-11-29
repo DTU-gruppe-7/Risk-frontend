@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import type { GameSummaryDto, LobbyPlayerDto } from '../game/types'
+import { lobbyPlayerName } from '../game/playerName'
 import { firstFreeColor, PLAYER_COLORS, type PlayerColor } from './playerColors'
 import { ErrorText } from '../../ui/feedback'
 import { Panel } from '../../ui/Panel'
@@ -9,11 +10,9 @@ import { ColorPicker, RuleBadge } from './ui'
 export default function OpenGamesPanel({
   games,
   isLoading,
-  isRefreshing,
   loadError,
   actionError,
   currentUserId,
-  onRefresh,
   onJoin,
   onLeave,
   onStart,
@@ -23,11 +22,9 @@ export default function OpenGamesPanel({
 }: {
   games: GameSummaryDto[]
   isLoading: boolean
-  isRefreshing: boolean
   loadError: Error | null
   actionError: Error | null
   currentUserId: string | undefined
-  onRefresh: () => void
   onJoin: (game: GameSummaryDto, color: PlayerColor) => void
   onLeave: (game: GameSummaryDto, playerId: string) => void
   onStart: (game: GameSummaryDto) => void
@@ -39,20 +36,7 @@ export default function OpenGamesPanel({
   const [picked, setPicked] = useState<Record<string, PlayerColor>>({})
 
   return (
-    <Panel
-      eyebrow="Lobby"
-      title="Åbne spil"
-      action={
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={isRefreshing}
-          className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-stone-200 transition hover:bg-white/10 disabled:opacity-50"
-        >
-          {isRefreshing ? 'Opdaterer…' : 'Opdater'}
-        </button>
-      }
-    >
+    <Panel eyebrow="Lobby" title="Åbne spil">
       {isLoading && <p className="text-stone-400">Henter spil…</p>}
       {loadError && <ErrorText error={loadError} />}
 
@@ -192,6 +176,7 @@ function Seats({ players, total }: { players: LobbyPlayerDto[]; total: number })
             key={i}
             className={`h-2.5 w-2.5 rounded-full border border-black/40 ${player ? '' : 'bg-stone-700'}`}
             style={player ? { backgroundColor: player.color } : undefined}
+            title={player ? lobbyPlayerName(player) : 'Ledig plads'}
           />
         )
       })}
