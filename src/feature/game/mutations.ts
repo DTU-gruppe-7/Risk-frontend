@@ -1,4 +1,4 @@
-import { api } from '../../api/client'
+import { api, type RequestOptions } from '../../api/client'
 import type {
   AttackRequest,
   AttackResultDto,
@@ -48,8 +48,12 @@ export function endPhase(gameId: string, nextPhase: GamePhase) {
 }
 
 /** One round of dice. A conquered territory must be completed with completeConquest. */
-export function attack(gameId: string, request: AttackRequest) {
-  return api.post<AttackResultDto, AttackRequest>(`/api/games/${gameId}/gameplay/attack`, request)
+export function attack(gameId: string, request: AttackRequest, options?: RequestOptions) {
+  return api.post<AttackResultDto, AttackRequest>(
+    `/api/games/${gameId}/gameplay/attack`,
+    request,
+    options,
+  )
 }
 
 /** Keeps rolling until the territory is conquered or the attacker has one troop left. */
