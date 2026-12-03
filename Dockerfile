@@ -19,7 +19,7 @@ RUN npm run build
 # Chainguard's nginx image: only nginx and its libraries, no shell and no
 # package manager. It is rebuilt daily with security fixes, and Dependabot bumps
 # the digest. Without a shell there is no HEALTHCHECK in the image; /healthz is checked from outside.
-FROM cgr.dev/chainguard/nginx:latest@sha256:d239032a6d1b60f24b60dc3366fcd4130e27b1a8f6c0c112c234b88db09755b9 AS runtime
+FROM cgr.dev/chainguard/nginx:latest@sha256:4ac89a9a480cb9108ed55825a4f1fdedcc27148d580de02b647b2bc2533d39b7 AS runtime
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 # The image already runs as uid 65532 (nonroot), but it is written explicitly, so it is
